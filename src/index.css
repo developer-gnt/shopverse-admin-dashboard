@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-main: #07120F;
+  --color-bg-sidebar: #0C1915;
+  --color-bg-header: #0B1713;
+  --color-bg-card: #13221C;
+  --color-bg-card-secondary: #192A22;
+  --color-primary: #A8E66A;
+  --color-primary-light: #C4F28A;
+  --color-primary-muted: #789B65;
+  --color-text-primary: #F5F7F5;
+  --color-text-secondary: #A4B1A9;
+  --color-text-muted: #77847C;
+  --color-border-subtle: #293B32;
+  --color-status-success: #8EDB80;
+  --color-status-warning: #F4C96B;
+  --color-status-error: #E87575;
+
+  --font-sans: "Plus Jakarta Sans", "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-bg-main);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    letter-spacing: 0.005em;
+  }
+
+  /* Custom subtle dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg-main);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-subtle);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary-muted);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-contrast="high"] {
+  --color-border-subtle: #486858;
+  --color-text-secondary: #C8D4CD;
+  --color-text-muted: #9DB0A5;
+}
+
+:root[data-density="compact"] table tbody td {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+:root[data-density="compact"] table thead th {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .print-card {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+  }
+}

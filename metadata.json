@@ -1,0 +1,6 @@
+{
+  "name": "ShopVerse Admin",
+  "description": "Dropshipping e-commerce admin dashboard for orders, products, supplier fulfillment, and financial analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
