@@ -12,8 +12,8 @@ interface AuthStatusResponse {
 
 export function AuthGate({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const [name, setName] = useState('Aarav Mehta');
-  const [email, setEmail] = useState('admin@shopverse.in');
+  const [name, setName] = useState('Store Admin');
+  const [email, setEmail] = useState('admin@shopverse.store');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [formError, setFormError] = useState<string | null>(null);

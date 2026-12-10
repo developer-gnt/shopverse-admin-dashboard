@@ -20,7 +20,10 @@ export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
     },
   };
 
-  const item = styles[status];
+  const item = styles[status] ?? {
+    label: status || 'Pending',
+    cls: 'bg-text-muted/15 text-text-secondary border-text-muted/30',
+  };
   return (
     <span
       className={`inline-flex items-center whitespace-nowrap rounded-md border px-2.5 py-0.5 text-xs font-medium ${item.cls}`}
@@ -54,7 +57,10 @@ export function FulfillmentStatusBadge({ status }: { status: FulfillmentStatus }
     },
   };
 
-  const item = styles[status];
+  const item = styles[status] ?? {
+    label: String(status || 'Unfulfilled').replace(/_/g, ' '),
+    cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+  };
   return (
     <span
       className={`inline-flex items-center whitespace-nowrap rounded-md border px-2.5 py-0.5 text-xs font-medium ${item.cls}`}

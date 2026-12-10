@@ -85,7 +85,8 @@ export function sanitizeUser(user: UserRecord): PublicUser {
 }
 
 export function setSessionCookie(res: Response, token: string): void {
-  const isSecureContext = process.env.NODE_ENV !== 'test';
+  const isSecureContext =
+    Boolean(process.env.APP_URL?.startsWith('https://')) || process.env.NODE_ENV === 'production';
   res.cookie(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     secure: isSecureContext,
@@ -97,7 +98,8 @@ export function setSessionCookie(res: Response, token: string): void {
 }
 
 export function clearSessionCookie(res: Response): void {
-  const isSecureContext = process.env.NODE_ENV !== 'test';
+  const isSecureContext =
+    Boolean(process.env.APP_URL?.startsWith('https://')) || process.env.NODE_ENV === 'production';
   res.clearCookie(SESSION_COOKIE_NAME, {
     httpOnly: true,
     secure: isSecureContext,
@@ -124,23 +126,53 @@ function extractToken(req: Request): string | null {
   return null;
 }
 
+export async function verifyNestSession(req: Request): Promise<TokenPayload | null> {
+  const cookieHeader = req.headers.cookie;
+  if (!cookieHeader || !cookieHeader.includes('sv_session=')) {
+    return null;
+  }
+  const nestBase = process.env.NEST_API_URL || 'http://localhost:4000/api';
+  try {
+    const resp = await fetch(`${nestBase}/auth/me`, {
+      headers: { cookie: cookieHeader },
+    });
+    if (!resp.ok) return null;
+    const data = (await resp.json()) as {
+      user?: { id: string; email: string; name: string; role: string } | null;
+    };
+    if (!data.user || data.user.role !== 'admin') return null;
+    return {
+      sub: data.user.id,
+      email: data.user.email,
+      name: data.user.name,
+      role: 'admin',
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function requireAuth(
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction
 ): Promise<void> {
   const token = extractToken(req);
-  if (!token) {
-    res.status(401).json({ error: 'Authentication required' });
+  if (token) {
+    const payload = await verifySessionToken(token);
+    if (payload) {
+      req.user = payload;
+      next();
+      return;
+    }
+  }
+  const nestPayload = await verifyNestSession(req);
+  if (nestPayload) {
+    req.user = nestPayload;
+    next();
     return;
   }
-  const payload = await verifySessionToken(token);
-  if (!payload) {
-    res.status(401).json({ error: 'Invalid or expired session' });
-    return;
-  }
-  req.user = payload;
-  next();
+  res.status(401).json({ error: token ? 'Invalid or expired session' : 'Authentication required' });
 }
 
 export function requireAdmin(

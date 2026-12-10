@@ -37,6 +37,7 @@ export function OrderDetailPage() {
     queryKey: ['order-detail', id],
     queryFn: () => apiFetch<{ order: OrderWithItems }>(`/api/admin/orders/${id}`),
     enabled: Boolean(id),
+    retry: false,
   });
 
   const suppliersQuery = useQuery({

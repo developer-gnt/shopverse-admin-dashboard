@@ -51,6 +51,7 @@ export default function App() {
           >
             <Route index element={<DashboardPage />} />
             <Route path="orders" element={<OrdersPage />} />
+            <Route path="orders/supplier" element={<Navigate to="/admin/suppliers" replace />} />
             <Route path="orders/:id" element={<OrderDetailPage />} />
             <Route path="products" element={<ProductsPage />} />
             <Route path="products/variants" element={<ProductVariantsPage />} />

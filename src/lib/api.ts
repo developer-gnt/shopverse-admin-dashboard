@@ -25,8 +25,9 @@ export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
     try {
-      const payload = (await res.json()) as { error?: string };
-      if (payload?.error) message = payload.error;
+      const payload = (await res.json()) as { error?: string; message?: string };
+      if (payload?.message) message = Array.isArray(payload.message) ? payload.message[0] : payload.message;
+      else if (payload?.error) message = payload.error;
     } catch {
       // ignore json parse error
     }

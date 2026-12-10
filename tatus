@@ -1,0 +1,12 @@
+ package-lock.json              | 852 [32m++++++++++++[m[31m-----------------------------[m
+ package.json                   |   5 [32m+[m[31m-[m
+ server/app.ts                  |  14 [32m+[m
+ server/auth.ts                 |  52 [32m++[m[31m-[m
+ server/routes/auth.ts          |  89 [32m++++[m[31m-[m
+ src/App.tsx                    |   1 [32m+[m
+ src/components/AuthGate.tsx    |   4 [32m+[m[31m-[m
+ src/components/StatusBadge.tsx |  10 [32m+[m[31m-[m
+ src/lib/api.ts                 |   5 [32m+[m[31m-[m
+ src/pages/OrderDetailPage.tsx  |   1 [32m+[m
+ vite.config.ts                 |  13 [32m+[m[31m-[m
+ 11 files changed, 416 insertions(+), 630 deletions(-)

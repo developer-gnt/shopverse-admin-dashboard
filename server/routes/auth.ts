@@ -12,6 +12,7 @@ import {
   setSessionCookie,
   signSessionToken,
   verifyPassword,
+  verifyNestSession,
   verifySessionToken,
   type AuthenticatedRequest,
 } from '../auth.ts';
@@ -41,8 +42,24 @@ function timingSafeStringMatch(a: string, b: string): boolean {
 
 authRouter.get('/status', async (req, res) => {
   const db = await store.read();
-  const hasClaimedAdmin = db.users.some((u) => u.role === 'admin' && Boolean(u.passwordHash));
+  let hasClaimedAdmin = db.users.some((u) => u.role === 'admin' && Boolean(u.passwordHash));
   const envPasscode = hasConfiguredEnvPasscode();
+
+  if (!hasClaimedAdmin && !envPasscode && process.env.NODE_ENV !== 'test') {
+    try {
+      const nestBase = process.env.NEST_API_URL || 'http://localhost:4000/api';
+      const statusResp = await fetch(`${nestBase}/auth/admin-status`);
+      if (statusResp.ok) {
+        const statusData = (await statusResp.json()) as { adminClaimed?: boolean };
+        if (statusData.adminClaimed) {
+          hasClaimedAdmin = true;
+        }
+      }
+    } catch {
+      // ignore if NestJS unreachable
+    }
+  }
+
   const needsSetup = !hasClaimedAdmin && !envPasscode;
 
   let currentUser = null;
@@ -59,6 +76,32 @@ authRouter.get('/status', async (req, res) => {
     if (payload) {
       const found = db.users.find((u) => u.id === payload.sub);
       if (found) currentUser = sanitizeUser(found);
+    }
+  }
+
+  if (!currentUser) {
+    const nestPayload = await verifyNestSession(req);
+    if (nestPayload) {
+      const now = new Date().toISOString();
+      const existing = db.users.find((u) => u.email.toLowerCase() === nestPayload.email.toLowerCase());
+      currentUser = existing
+        ? sanitizeUser(existing)
+        : {
+            id: nestPayload.sub,
+            name: nestPayload.name,
+            email: nestPayload.email,
+            phone: '+91 98765 43210',
+            role: 'admin' as const,
+            timezone: '(GMT+05:30) India Standard Time',
+            language: 'English',
+            bio: 'Administrator for ShopVerse e-commerce store.',
+            twoFactorEnabled: false,
+            loginCount: 1,
+            lastLoginAt: now,
+            avatarUrl: '/src/assets/images/avatar_admin_portrait_1796638116248.jpg',
+            createdAt: now,
+            updatedAt: now,
+          };
     }
   }
 
@@ -194,6 +237,45 @@ authRouter.post('/login', authLimiter, async (req, res) => {
   const db = await store.read();
   const matched = db.users.find((u) => u.email.toLowerCase() === emailNormalized);
   if (!matched || !verifyPassword(parsed.data.password, matched.passwordHash)) {
+    try {
+      const nestBase = process.env.NEST_API_URL || 'http://localhost:4000/api';
+      const nestResp = await fetch(`${nestBase}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailNormalized, password: parsed.data.password }),
+      });
+      if (nestResp.ok) {
+        const nestData = (await nestResp.json()) as {
+          user?: { id: string; name: string; email: string; role: string };
+        };
+        if (nestData.user && nestData.user.role === 'admin') {
+          const now = new Date().toISOString();
+          const syncedAdmin = {
+            id: nestData.user.id,
+            name: nestData.user.name,
+            email: nestData.user.email,
+            phone: '+91 98765 43210',
+            role: 'admin' as const,
+            timezone: '(GMT+05:30) India Standard Time',
+            language: 'English',
+            bio: 'Administrator for ShopVerse e-commerce store.',
+            twoFactorEnabled: false,
+            loginCount: 1,
+            lastLoginAt: now,
+            avatarUrl: '/src/assets/images/avatar_admin_portrait_1796638116248.jpg',
+            passwordHash: '',
+            createdAt: now,
+            updatedAt: now,
+          };
+          const token = await signSessionToken(syncedAdmin);
+          setSessionCookie(res, token);
+          res.json({ user: sanitizeUser(syncedAdmin) });
+          return;
+        }
+      }
+    } catch {
+      // fall through to 401
+    }
     res.status(401).json({ error: 'Invalid email or password.' });
     return;
   }
@@ -260,6 +342,11 @@ authRouter.post('/register-customer', authLimiter, async (req, res) => {
 
 authRouter.post('/logout', (_req, res) => {
   clearSessionCookie(res);
+  res.clearCookie('sv_session', {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+  });
   res.json({ success: true });
 });
 

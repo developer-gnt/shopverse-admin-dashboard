@@ -59,6 +59,20 @@ export function createApp() {
     res.json({ ok: true, service: 'shopverse-admin' });
   });
 
+  app.get('/api/nest-health', async (_req, res) => {
+    const nestBase = process.env.NEST_API_URL || 'http://localhost:4000/api';
+    try {
+      const resp = await fetch(`${nestBase}/health`);
+      const data = await resp.json();
+      res.json({ ok: resp.ok, nestBackend: data });
+    } catch (err) {
+      res.status(502).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'NestJS backend unreachable',
+      });
+    }
+  });
+
   app.use('/api/auth', authRouter);
   app.use('/api/carts', cartsRouter);
   app.use('/api/admin', adminRouter);
