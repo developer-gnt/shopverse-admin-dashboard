@@ -319,6 +319,12 @@ export function PromotionsPage() {
       subtext: 'configured campaigns',
       icon: Tag,
       iconClass: 'bg-primary text-bg-main',
+      isSelected: statusFilter === 'all' && typeFilter === 'all',
+      onClick: () => {
+        setTypeFilter('all');
+        setStatusFilter('all');
+        setPage(1);
+      },
     },
     {
       label: 'Active Promotions',
@@ -327,6 +333,11 @@ export function PromotionsPage() {
       subtext: `${activePct}% of total`,
       icon: Percent,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      isSelected: statusFilter === 'active',
+      onClick: () => {
+        setStatusFilter('active');
+        setPage(1);
+      },
     },
     {
       label: 'Total Redemption',
@@ -335,6 +346,11 @@ export function PromotionsPage() {
       subtext: 'coupon & offer redemptions',
       icon: Users,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      isSelected: sortBy === 'redemptions',
+      onClick: () => {
+        setSortBy('redemptions');
+        setPage(1);
+      },
     },
     {
       label: 'Total Discount Given',
@@ -343,6 +359,11 @@ export function PromotionsPage() {
       subtext: 'cumulative buyer savings',
       icon: IndianRupee,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      isSelected: sortBy === 'discount',
+      onClick: () => {
+        setSortBy('discount');
+        setPage(1);
+      },
     },
   ];
 
@@ -394,9 +415,16 @@ export function PromotionsPage() {
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
-            <div
+            <button
               key={card.label}
-              className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40"
+              type="button"
+              onClick={card.onClick}
+              aria-pressed={card.isSelected}
+              className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+                card.isSelected
+                  ? 'border-primary ring-1 ring-primary/40'
+                  : 'border-border-subtle hover:border-primary/40'
+              }`}
             >
               <div className="flex items-start gap-3.5">
                 <div
@@ -418,7 +446,7 @@ export function PromotionsPage() {
                   {card.delta}
                 </span>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

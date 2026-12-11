@@ -12,6 +12,7 @@ import {
   LogOut,
   MapPin,
   Menu,
+  MessageSquareWarning,
   Package,
   RotateCcw,
   Search,
@@ -153,6 +154,7 @@ export function AdminLayout() {
       icon: RotateCcw,
       badge: openReturnsCount > 0 ? openReturnsCount : undefined,
     },
+    { to: '/admin/complaints', label: 'Complaints', icon: MessageSquareWarning },
     { to: '/admin/suppliers', label: 'Suppliers', icon: Truck },
     { to: '/admin/shipping', label: 'Shipping & Logistics', icon: MapPin },
     { to: '/admin/settings', label: 'Settings', icon: Settings },
@@ -296,13 +298,6 @@ export function AdminLayout() {
                           <span>Product Variants</span>
                         </>
                       )}
-                    </NavLink>
-                    <NavLink
-                      to="/admin/products?import=1"
-                      className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium text-text-muted transition-colors hover:text-text-primary"
-                    >
-                      <span className="h-1.5 w-1.5 rounded-full bg-text-muted" />
-                      <span>Import / Export</span>
                     </NavLink>
                   </div>
                 )}

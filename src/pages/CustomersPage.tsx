@@ -319,6 +319,11 @@ export function CustomersPage() {
       subtext: 'registered accounts',
       icon: Users,
       iconClass: 'bg-primary text-bg-main',
+      isSelected: segment === 'all',
+      onClick: () => {
+        setSegment('all');
+        setPage(1);
+      },
     },
     {
       label: 'Active Customers',
@@ -328,6 +333,11 @@ export function CustomersPage() {
       subtext: `${activePct}% of total`,
       icon: Star,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      isSelected: segment === 'active',
+      onClick: () => {
+        setSegment('active');
+        setPage(1);
+      },
     },
     {
       label: 'Inactive Customers',
@@ -337,6 +347,11 @@ export function CustomersPage() {
       subtext: `${inactivePct}% of total`,
       icon: UserX,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      isSelected: segment === 'inactive',
+      onClick: () => {
+        setSegment('inactive');
+        setPage(1);
+      },
     },
     {
       label: 'Repeat Customers',
@@ -346,6 +361,11 @@ export function CustomersPage() {
       subtext: `${repeatPct}% of total`,
       icon: ShoppingCart,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      isSelected: segment === 'repeat',
+      onClick: () => {
+        setSegment('repeat');
+        setPage(1);
+      },
     },
   ];
 
@@ -397,9 +417,16 @@ export function CustomersPage() {
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
-            <div
+            <button
               key={card.label}
-              className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40"
+              type="button"
+              onClick={card.onClick}
+              aria-pressed={card.isSelected}
+              className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+                card.isSelected
+                  ? 'border-primary ring-1 ring-primary/40'
+                  : 'border-border-subtle hover:border-primary/40'
+              }`}
             >
               <div className="flex items-start gap-3.5">
                 <div
@@ -429,7 +456,7 @@ export function CustomersPage() {
                   {card.delta}
                 </span>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

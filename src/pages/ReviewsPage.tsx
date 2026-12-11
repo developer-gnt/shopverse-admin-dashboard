@@ -351,7 +351,21 @@ export function ReviewsPage() {
 
       {/* 4 KPI Summary Cards */}
       <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40">
+        <button
+          type="button"
+          onClick={() => {
+            setStatusTab('all');
+            setVerifiedOnly(false);
+            setRatingFilter('all');
+            setPage(1);
+          }}
+          aria-pressed={statusTab === 'all' && !verifiedOnly && ratingFilter === 'all'}
+          className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            statusTab === 'all' && !verifiedOnly && ratingFilter === 'all'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-bg-main">
               <Star className="h-5 w-5" />
@@ -364,15 +378,27 @@ export function ReviewsPage() {
             </div>
           </div>
           <div className="mt-4 flex items-center justify-between gap-2 text-xs">
-            <span className="truncate text-[11px] text-text-muted">vs. previous period</span>
+            <span className="truncate text-[11px] text-text-muted">all customer feedback</span>
             <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-status-success whitespace-nowrap">
               <ArrowUpRight className="h-3.5 w-3.5" />
-              +18.6%
+              {formatNumberIN(summary.verified)} verified
             </span>
           </div>
-        </div>
+        </button>
 
-        <div className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40">
+        <button
+          type="button"
+          onClick={() => {
+            setStatusTab('published');
+            setPage(1);
+          }}
+          aria-pressed={statusTab === 'published'}
+          className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            statusTab === 'published'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-text-primary">
               <Users className="h-5 w-5" />
@@ -388,9 +414,21 @@ export function ReviewsPage() {
           <div className="mt-4 flex items-center justify-between gap-2">
             <StarRow rating={summary.avgRating} />
           </div>
-        </div>
+        </button>
 
-        <div className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40">
+        <button
+          type="button"
+          onClick={() => {
+            setVerifiedOnly((v) => !v);
+            setPage(1);
+          }}
+          aria-pressed={verifiedOnly}
+          className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            verifiedOnly
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-text-primary">
               <ThumbsUp className="h-5 w-5" />
@@ -408,12 +446,24 @@ export function ReviewsPage() {
             </span>
             <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-status-success whitespace-nowrap">
               <ArrowUpRight className="h-3.5 w-3.5" />
-              +16.2%
+              {summary.verifiedPct}% share
             </span>
           </div>
-        </div>
+        </button>
 
-        <div className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40">
+        <button
+          type="button"
+          onClick={() => {
+            setStatusTab('pending');
+            setPage(1);
+          }}
+          aria-pressed={statusTab === 'pending'}
+          className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            statusTab === 'pending'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-text-primary">
               <Clock className="h-5 w-5" />
@@ -436,7 +486,7 @@ export function ReviewsPage() {
               {summary.pending > 0 ? 'Queue active' : 'Clear'}
             </span>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Status Pill Tabs */}

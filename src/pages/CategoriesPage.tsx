@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState, type ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router';
 import { z } from 'zod';
 import { ProductImage } from '../components/ProductImage';
 import { CsvPreviewTable, parseAndValidateCsv } from '../components/CsvPreviewTable';
@@ -64,6 +65,7 @@ const categorySchema = z.object({
 type CategoryFormValues = z.infer<typeof categorySchema>;
 
 export function CategoriesPage() {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { addToast } = useUiStore();
 
@@ -118,7 +120,7 @@ export function CategoriesPage() {
       name: '',
       slug: '',
       description: '',
-      imageUrl: '/src/assets/images/product_sneakers_1796638115324.jpg',
+      imageUrl: '',
       parentId: '',
       isActive: true,
     },
@@ -132,7 +134,7 @@ export function CategoriesPage() {
       name: '',
       slug: '',
       description: '',
-      imageUrl: '/src/assets/images/product_sneakers_1796638115324.jpg',
+      imageUrl: '',
       parentId: presetParentId,
       isActive: true,
     });
@@ -145,7 +147,7 @@ export function CategoriesPage() {
       name: cat.name,
       slug: cat.slug,
       description: cat.description || '',
-      imageUrl: cat.imageUrl || '/src/assets/images/product_sneakers_1796638115324.jpg',
+      imageUrl: cat.imageUrl || '',
       parentId: cat.parentId || '',
       isActive: cat.isActive,
     });
@@ -384,6 +386,11 @@ export function CategoriesPage() {
       subtext: 'storefront taxonomy',
       icon: Layers,
       iconClass: 'bg-primary text-bg-main',
+      isSelected: typeFilter === 'all',
+      onClick: () => {
+        setTypeFilter('all');
+        setPage(1);
+      },
     },
     {
       label: 'Parent Categories',
@@ -392,6 +399,11 @@ export function CategoriesPage() {
       subtext: 'top-level collections',
       icon: LayoutGrid,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      isSelected: typeFilter === 'parent',
+      onClick: () => {
+        setTypeFilter('parent');
+        setPage(1);
+      },
     },
     {
       label: 'Subcategories',
@@ -400,6 +412,11 @@ export function CategoriesPage() {
       subtext: 'child collections',
       icon: GitFork,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      isSelected: typeFilter === 'subcategory',
+      onClick: () => {
+        setTypeFilter('subcategory');
+        setPage(1);
+      },
     },
     {
       label: 'Assigned Products',
@@ -408,6 +425,8 @@ export function CategoriesPage() {
       subtext: 'active storefront SKUs',
       icon: Package,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      isSelected: false,
+      onClick: () => navigate('/admin/products'),
     },
   ];
 
@@ -468,9 +487,16 @@ export function CategoriesPage() {
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
-            <div
+            <button
               key={card.label}
-              className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40"
+              type="button"
+              onClick={card.onClick}
+              aria-pressed={card.isSelected}
+              className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+                card.isSelected
+                  ? 'border-primary ring-1 ring-primary/40'
+                  : 'border-border-subtle hover:border-primary/40'
+              }`}
             >
               <div className="flex items-start gap-3.5">
                 <div
@@ -492,7 +518,7 @@ export function CategoriesPage() {
                   {card.delta}
                 </span>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>
@@ -988,6 +1014,7 @@ export function CategoriesPage() {
                   />
                   <input
                     {...register('imageUrl')}
+                    placeholder="Paste image URL or upload..."
                     className="flex-1 rounded-xl border border-border-subtle bg-bg-main px-3 py-2 text-xs text-text-primary outline-none focus:border-primary"
                   />
                   <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-border-subtle bg-bg-card-secondary px-3 py-2 text-xs font-medium text-text-primary hover:border-primary/40">

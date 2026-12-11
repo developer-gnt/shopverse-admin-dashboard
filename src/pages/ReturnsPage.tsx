@@ -399,7 +399,20 @@ export function ReturnsPage() {
 
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40">
+        <button
+          type="button"
+          onClick={() => {
+            setStatusTab('all');
+            setTypeFilter('all');
+            setPage(1);
+          }}
+          aria-pressed={statusTab === 'all' && typeFilter === 'all'}
+          className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            statusTab === 'all' && typeFilter === 'all'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-bg-main">
               <RefreshCw className="h-5 w-5" />
@@ -412,15 +425,27 @@ export function ReturnsPage() {
             </div>
           </div>
           <div className="mt-4 flex items-center justify-between gap-2 text-xs">
-            <span className="truncate text-[11px] text-text-muted">vs. previous period</span>
+            <span className="truncate text-[11px] text-text-muted">all return &amp; refund tickets</span>
             <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-status-success whitespace-nowrap">
               <ArrowUpRight className="h-3.5 w-3.5" />
-              +14.8%
+              {returnPct}% returns
             </span>
           </div>
-        </div>
+        </button>
 
-        <div className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40">
+        <button
+          type="button"
+          onClick={() => {
+            setTypeFilter('return');
+            setPage(1);
+          }}
+          aria-pressed={typeFilter === 'return'}
+          className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            typeFilter === 'return'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-text-primary">
               <Package className="h-5 w-5" />
@@ -437,9 +462,21 @@ export function ReturnsPage() {
               {returnPct}% of total
             </span>
           </div>
-        </div>
+        </button>
 
-        <div className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40">
+        <button
+          type="button"
+          onClick={() => {
+            setTypeFilter('refund');
+            setPage(1);
+          }}
+          aria-pressed={typeFilter === 'refund'}
+          className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            typeFilter === 'refund'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-text-primary">
               <IndianRupee className="h-5 w-5" />
@@ -456,9 +493,21 @@ export function ReturnsPage() {
               {refundPct}% of total
             </span>
           </div>
-        </div>
+        </button>
 
-        <div className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40">
+        <button
+          type="button"
+          onClick={() => {
+            setStatusTab('refunded');
+            setPage(1);
+          }}
+          aria-pressed={statusTab === 'refunded'}
+          className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            statusTab === 'refunded'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-text-primary">
               <Coins className="h-5 w-5" />
@@ -474,10 +523,10 @@ export function ReturnsPage() {
             <span className="truncate text-[11px] text-text-muted">processed &amp; queued</span>
             <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-status-success whitespace-nowrap">
               <ArrowUpRight className="h-3.5 w-3.5" />
-              +9.6%
+              {refundPct}% refund share
             </span>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* 6 Status Pill Tabs */}

@@ -258,7 +258,16 @@ export function ShippingPage() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-border-subtle bg-bg-card p-5">
+        <button
+          type="button"
+          onClick={() => setActiveTab('zones')}
+          aria-pressed={activeTab === 'zones'}
+          className={`cursor-pointer rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            activeTab === 'zones'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-bg-main">
               <MapPin className="h-5 w-5" />
@@ -270,9 +279,18 @@ export function ShippingPage() {
               </div>
             </div>
           </div>
-        </div>
+        </button>
 
-        <div className="rounded-2xl border border-border-subtle bg-bg-card p-5">
+        <button
+          type="button"
+          onClick={() => setActiveTab('couriers')}
+          aria-pressed={activeTab === 'couriers'}
+          className={`cursor-pointer rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            activeTab === 'couriers'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-primary">
               <Truck className="h-5 w-5" />
@@ -284,9 +302,18 @@ export function ShippingPage() {
               </div>
             </div>
           </div>
-        </div>
+        </button>
 
-        <div className="rounded-2xl border border-border-subtle bg-bg-card p-5">
+        <button
+          type="button"
+          onClick={() => setActiveTab('manifests')}
+          aria-pressed={activeTab === 'manifests'}
+          className={`cursor-pointer rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            activeTab === 'manifests'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-status-warning">
               <Tag className="h-5 w-5" />
@@ -298,9 +325,18 @@ export function ShippingPage() {
               </div>
             </div>
           </div>
-        </div>
+        </button>
 
-        <div className="rounded-2xl border border-border-subtle bg-bg-card p-5">
+        <button
+          type="button"
+          onClick={() => setActiveTab('manifests')}
+          aria-pressed={activeTab === 'manifests'}
+          className={`cursor-pointer rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            activeTab === 'manifests'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-status-success">
               <PackageCheck className="h-5 w-5" />
@@ -312,7 +348,7 @@ export function ShippingPage() {
               </div>
             </div>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Tabs */}

@@ -9,6 +9,7 @@ import { AuthGate } from './components/AuthGate';
 import { ToastContainer } from './components/ToastContainer';
 import { AbandonedCartsPage } from './pages/AbandonedCartsPage';
 import { CategoriesPage } from './pages/CategoriesPage';
+import { ComplaintsPage } from './pages/ComplaintsPage';
 import { CustomersPage } from './pages/CustomersPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { InventoryPage } from './pages/InventoryPage';
@@ -64,6 +65,7 @@ export default function App() {
             <Route path="reports" element={<ReportsPage />} />
             <Route path="reviews" element={<ReviewsPage />} />
             <Route path="returns" element={<ReturnsPage />} />
+            <Route path="complaints" element={<ComplaintsPage />} />
             <Route path="suppliers" element={<SuppliersPage />} />
             <Route path="shipping" element={<ShippingPage />} />
             <Route path="settings" element={<SettingsPage />} />

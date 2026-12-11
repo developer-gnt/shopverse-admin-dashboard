@@ -131,7 +131,19 @@ export function ProductVariantsPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="flex flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5">
+        <button
+          type="button"
+          onClick={() => {
+            setAvailabilityFilter('all');
+            setCategoryFilter('all');
+          }}
+          aria-pressed={availabilityFilter === 'all' && categoryFilter === 'all'}
+          className={`flex cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            availabilityFilter === 'all' && categoryFilter === 'all'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-bg-main">
               <Layers className="h-5 w-5" />
@@ -146,9 +158,18 @@ export function ProductVariantsPage() {
           <div className="mt-4 text-[11px] text-text-muted">
             Across {formatNumberIN(productsQuery.data?.products.length ?? 0)} products
           </div>
-        </div>
+        </button>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5">
+        <button
+          type="button"
+          onClick={() => setAvailabilityFilter('available')}
+          aria-pressed={availabilityFilter === 'available'}
+          className={`flex cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            availabilityFilter === 'available'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-status-success">
               <Boxes className="h-5 w-5" />
@@ -161,9 +182,13 @@ export function ProductVariantsPage() {
             </div>
           </div>
           <div className="mt-4 text-[11px] text-text-muted">Ready for storefront orders</div>
-        </div>
+        </button>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5">
+        <button
+          type="button"
+          onClick={() => navigate('/admin/products')}
+          className="flex cursor-pointer flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 text-left transition-colors hover:border-primary/40"
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-text-primary">
               <Package className="h-5 w-5" />
@@ -176,9 +201,18 @@ export function ProductVariantsPage() {
             </div>
           </div>
           <div className="mt-4 text-[11px] text-text-muted">Products with 2+ size/color options</div>
-        </div>
+        </button>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5">
+        <button
+          type="button"
+          onClick={() => setAvailabilityFilter('out_of_stock')}
+          aria-pressed={availabilityFilter === 'out_of_stock'}
+          className={`flex cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            availabilityFilter === 'out_of_stock'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-status-error">
               <Ban className="h-5 w-5" />
@@ -191,7 +225,7 @@ export function ProductVariantsPage() {
             </div>
           </div>
           <div className="mt-4 text-[11px] text-text-muted">Unavailable at supplier</div>
-        </div>
+        </button>
       </div>
 
       {/* Filters */}

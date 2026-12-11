@@ -258,6 +258,11 @@ export function AbandonedCartsPage() {
       delta: `${summary.abandonedDeltaPct >= 0 ? '+' : ''}${summary.abandonedDeltaPct}% vs prev`,
       icon: ShoppingCart,
       iconClass: 'bg-primary text-bg-main',
+      isSelected: statusFilter === 'all',
+      onClick: () => {
+        setStatusFilter('all');
+        setPage(1);
+      },
     },
     {
       label: 'Abandoned Cart Value',
@@ -266,6 +271,11 @@ export function AbandonedCartsPage() {
       delta: `${formatNumberIN(summary.abandonedOnlyCount + summary.reminderSentCount)} open`,
       icon: Clock,
       iconClass: 'bg-bg-card-secondary text-status-warning border border-border-subtle',
+      isSelected: statusFilter === 'abandoned',
+      onClick: () => {
+        setStatusFilter('abandoned');
+        setPage(1);
+      },
     },
     {
       label: 'Recovered Carts',
@@ -274,6 +284,11 @@ export function AbandonedCartsPage() {
       delta: `${summary.recoveredDeltaPct >= 0 ? '+' : ''}${summary.recoveredDeltaPct}% vs prev`,
       icon: UserCheck,
       iconClass: 'bg-bg-card-secondary text-status-success border border-border-subtle',
+      isSelected: statusFilter === 'recovered',
+      onClick: () => {
+        setStatusFilter('recovered');
+        setPage(1);
+      },
     },
     {
       label: 'Recovery Revenue',
@@ -282,6 +297,11 @@ export function AbandonedCartsPage() {
       delta: 'Paid & active orders',
       icon: TrendingUp,
       iconClass: 'bg-bg-card-secondary text-primary border border-border-subtle',
+      isSelected: false,
+      onClick: () => {
+        setStatusFilter('recovered');
+        setPage(1);
+      },
     },
     {
       label: 'Recovery Rate',
@@ -290,6 +310,11 @@ export function AbandonedCartsPage() {
       delta: `${formatNumberIN(summary.reminderSentCount)} reminded`,
       icon: CheckCircle2,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      isSelected: statusFilter === 'reminder_sent',
+      onClick: () => {
+        setStatusFilter('reminder_sent');
+        setPage(1);
+      },
     },
   ];
 
@@ -326,9 +351,16 @@ export function AbandonedCartsPage() {
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
-            <div
+            <button
               key={card.label}
-              className="flex flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40"
+              type="button"
+              onClick={card.onClick}
+              aria-pressed={card.isSelected}
+              className={`flex cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+                card.isSelected
+                  ? 'border-primary ring-1 ring-primary/40'
+                  : 'border-border-subtle hover:border-primary/40'
+              }`}
             >
               <div className="flex items-start gap-3.5">
                 <div
@@ -349,7 +381,7 @@ export function AbandonedCartsPage() {
                   {card.delta}
                 </span>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

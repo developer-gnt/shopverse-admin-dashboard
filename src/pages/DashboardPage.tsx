@@ -235,6 +235,7 @@ export function DashboardPage() {
   const kpiCards = [
     {
       title: 'Total Orders',
+      to: '/admin/orders',
       value: overview ? formatNumberIN(overview.totalOrders) : '—',
       subtext: overview
         ? `${formatNumberIN(overview.ordersInPeriod)} in ${DATE_RANGE_LABELS[dateRange].toLowerCase()}`
@@ -245,6 +246,7 @@ export function DashboardPage() {
     },
     {
       title: 'Total Customers',
+      to: '/admin/customers',
       value: overview ? formatNumberIN(overview.totalCustomers) : '—',
       subtext: overview
         ? `${formatNumberIN(overview.newCustomersInPeriod)} new accounts`
@@ -255,6 +257,7 @@ export function DashboardPage() {
     },
     {
       title: 'Orders Fulfilled',
+      to: '/admin/orders?tab=delivered',
       value: overview ? formatNumberIN(overview.ordersFulfilled) : '—',
       subtext: overview
         ? `${formatNumberIN(overview.fulfilledInPeriod)} shipped or delivered`
@@ -265,6 +268,7 @@ export function DashboardPage() {
     },
     {
       title: 'Total Revenue',
+      to: '/admin/reports',
       value: overview ? formatINR(overview.totalRevenuePaise) : '—',
       subtext: overview
         ? `Gross profit ${formatINR(overview.grossProfitPaise)} (paid orders)`
@@ -348,18 +352,21 @@ export function DashboardPage() {
           const Icon = card.icon;
           const isPositive = card.delta >= 0;
           return (
-            <div
+            <Link
               key={card.title}
-              className="print-card flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40"
+              to={card.to}
+              className="print-card group flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-all hover:border-primary/50 hover:bg-bg-card-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             >
               <div className="flex items-start gap-3.5">
                 <div
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${card.iconBg}`}
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${card.iconBg}`}
                 >
                   <Icon className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-medium text-text-secondary">{card.title}</div>
+                  <div className="text-xs font-medium text-text-secondary transition-colors group-hover:text-text-primary">
+                    {card.title}
+                  </div>
                   {overviewQuery.isLoading ? (
                     <div className="mt-2 h-7 w-24 animate-pulse rounded bg-bg-card-secondary" />
                   ) : (
@@ -385,7 +392,7 @@ export function DashboardPage() {
                   {Math.abs(card.delta)}%
                 </span>
               </div>
-            </div>
+            </Link>
           );
         })}
       </div>

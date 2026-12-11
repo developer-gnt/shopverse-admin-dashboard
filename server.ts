@@ -10,8 +10,10 @@ import { logger } from './server/logger.ts';
 dotenv.config();
 
 async function startServer() {
-  const app = createApp();
   const isProd = process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
+  const useLegacyBff = process.env.USE_LEGACY_EXPRESS_BFF === 'true';
+  const proxyToNest = isProd && !useLegacyBff;
+  const app = createApp({ proxyToNest });
   const port = Number(process.env.PORT) || 3000;
 
   if (!isProd) {
@@ -38,8 +40,13 @@ async function startServer() {
   }
 
   app.listen(port, '0.0.0.0', () => {
-    logger.info({ port, env: isProd ? 'production' : 'development' }, 'ShopVerse server listening');
-    startAbandonedCartSweepJob();
+    logger.info(
+      { port, env: isProd ? 'production' : 'development', proxyToNest },
+      'ShopVerse server listening'
+    );
+    if (!proxyToNest) {
+      startAbandonedCartSweepJob();
+    }
   });
 }
 

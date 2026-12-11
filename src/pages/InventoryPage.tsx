@@ -57,6 +57,7 @@ interface InventorySummary {
   outOfStock: number;
   longLead: number;
   totalStockUnits: number;
+  supplierCount?: number;
 }
 
 interface InventoryResponse {
@@ -400,6 +401,8 @@ export function InventoryPage() {
       subtext: `${formatNumberIN(summary.total)} tracked SKUs`,
       icon: Package,
       iconClass: 'bg-primary text-bg-main',
+      isSelected: availabilityFilter === 'all',
+      onClick: () => handleTabChange('all'),
     },
     {
       label: 'In Stock',
@@ -407,6 +410,8 @@ export function InventoryPage() {
       subtext: 'Above min threshold',
       icon: Boxes,
       iconClass: 'bg-bg-card-secondary text-status-success border border-border-subtle',
+      isSelected: availabilityFilter === 'in_stock',
+      onClick: () => handleTabChange('in_stock'),
     },
     {
       label: 'Low Stock',
@@ -414,6 +419,8 @@ export function InventoryPage() {
       subtext: 'At or below threshold',
       icon: AlertTriangle,
       iconClass: 'bg-bg-card-secondary text-status-warning border border-border-subtle',
+      isSelected: availabilityFilter === 'low_stock',
+      onClick: () => handleTabChange('low_stock'),
     },
     {
       label: 'Out of Stock',
@@ -421,13 +428,17 @@ export function InventoryPage() {
       subtext: '0 units available',
       icon: Ban,
       iconClass: 'bg-bg-card-secondary text-status-error border border-border-subtle',
+      isSelected: availabilityFilter === 'out_of_stock',
+      onClick: () => handleTabChange('out_of_stock'),
     },
     {
       label: 'Total Stock Units',
       value: formatNumberIN(summary.totalStockUnits),
-      subtext: `Across ${suppliers.length} suppliers`,
+      subtext: `Across ${Math.max(suppliers.length, summary.supplierCount ?? 0)} suppliers`,
       icon: Layers,
       iconClass: 'bg-bg-card-secondary text-primary border border-border-subtle',
+      isSelected: false,
+      onClick: () => navigate('/admin/inventory/history'),
     },
   ];
 
@@ -521,9 +532,16 @@ export function InventoryPage() {
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
-            <div
+            <button
               key={card.label}
-              className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40"
+              type="button"
+              onClick={card.onClick}
+              aria-pressed={card.isSelected}
+              className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+                card.isSelected
+                  ? 'border-primary ring-1 ring-primary/40'
+                  : 'border-border-subtle hover:border-primary/40'
+              }`}
             >
               <div className="flex items-start gap-3.5">
                 <div
@@ -539,7 +557,7 @@ export function InventoryPage() {
                 </div>
               </div>
               <div className="mt-3 text-[11px] text-text-muted">{card.subtext}</div>
-            </div>
+            </button>
           );
         })}
       </div>

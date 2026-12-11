@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { formatNumberIN } from '../../shared/format';
 import type { CustomerInsightsResponse } from '../../shared/types';
 
@@ -43,7 +44,10 @@ export function CustomerInsightsChart({ data, isLoading }: CustomerInsightsChart
   let cumulativeOffset = 0;
 
   return (
-    <section className="print-card flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5">
+    <Link
+      to="/admin/customers"
+      className="print-card group flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-all hover:border-primary/50 hover:bg-bg-card-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+    >
       <div>
         <h2 className="text-lg font-semibold text-text-primary">Customer Insights</h2>
         <p className="mt-0.5 text-xs text-text-secondary">
@@ -116,6 +120,6 @@ export function CustomerInsightsChart({ data, isLoading }: CustomerInsightsChart
           </div>
         </>
       )}
-    </section>
+    </Link>
   );
 }

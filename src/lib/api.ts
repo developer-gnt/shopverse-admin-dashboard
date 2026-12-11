@@ -6,6 +6,19 @@ export class ApiError extends Error {
   }
 }
 
+const RAW_API_BASE = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+
+export function resolveApiUrl(url: string): string {
+  if (!RAW_API_BASE || /^https?:\/\//i.test(url)) {
+    return url;
+  }
+  const normalizedPath = url.startsWith('/') ? url : `/${url}`;
+  if (RAW_API_BASE.endsWith('/api') && normalizedPath.startsWith('/api')) {
+    return `${RAW_API_BASE.slice(0, -4)}${normalizedPath}`;
+  }
+  return `${RAW_API_BASE}${normalizedPath}`;
+}
+
 export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   const method = (init.method || 'GET').toUpperCase();
@@ -16,7 +29,7 @@ export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<
     }
   }
 
-  const res = await fetch(url, {
+  const res = await fetch(resolveApiUrl(url), {
     ...init,
     credentials: 'include',
     headers,

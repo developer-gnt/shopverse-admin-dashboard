@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { CsvPreviewTable, parseAndValidateCsv } from '../components/CsvPreviewTable';
 import { apiFetch, downloadCsv } from '../lib/api';
@@ -116,6 +116,7 @@ function StarRow({ rating }: { rating: number }) {
 }
 
 export function SuppliersPage() {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { addToast } = useUiStore();
 
@@ -483,7 +484,20 @@ export function SuppliersPage() {
 
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40">
+        <button
+          type="button"
+          onClick={() => {
+            setSegment('all');
+            setRatingFilter('0');
+            setPage(1);
+          }}
+          aria-pressed={segment === 'all' && ratingFilter === '0'}
+          className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            segment === 'all' && ratingFilter === '0'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-bg-main">
               <Store className="h-5 w-5" />
@@ -496,15 +510,27 @@ export function SuppliersPage() {
             </div>
           </div>
           <div className="mt-4 flex items-center justify-between gap-2 text-xs">
-            <span className="truncate text-[11px] text-text-muted">vs. previous period</span>
+            <span className="truncate text-[11px] text-text-muted">onboarded partners</span>
             <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-status-success whitespace-nowrap">
               <ArrowUpRight className="h-3.5 w-3.5" />
-              +14.3%
+              {formatNumberIN(summary.active)} active
             </span>
           </div>
-        </div>
+        </button>
 
-        <div className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40">
+        <button
+          type="button"
+          onClick={() => {
+            setSegment('active');
+            setPage(1);
+          }}
+          aria-pressed={segment === 'active'}
+          className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            segment === 'active'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-text-primary">
               <Package className="h-5 w-5" />
@@ -522,12 +548,16 @@ export function SuppliersPage() {
             </span>
             <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-status-success whitespace-nowrap">
               <ArrowUpRight className="h-3.5 w-3.5" />
-              +10.5%
+              {activePct}% live
             </span>
           </div>
-        </div>
+        </button>
 
-        <div className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40">
+        <button
+          type="button"
+          onClick={() => navigate('/admin/products')}
+          className="flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 text-left transition-colors hover:border-primary/40"
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-text-primary">
               <ShoppingCart className="h-5 w-5" />
@@ -543,12 +573,25 @@ export function SuppliersPage() {
             <span className="truncate text-[11px] text-text-muted">Linked active SKUs</span>
             <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-status-success whitespace-nowrap">
               <ArrowUpRight className="h-3.5 w-3.5" />
-              +18.9%
+              {formatNumberIN(summary.total)} partners
             </span>
           </div>
-        </div>
+        </button>
 
-        <div className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40">
+        <button
+          type="button"
+          onClick={() => {
+            setSegment('all');
+            setRatingFilter('4');
+            setPage(1);
+          }}
+          aria-pressed={ratingFilter === '4'}
+          className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+            ratingFilter === '4'
+              ? 'border-primary ring-1 ring-primary/40'
+              : 'border-border-subtle hover:border-primary/40'
+          }`}
+        >
           <div className="flex items-start gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-text-primary">
               <Star className="h-5 w-5" />
@@ -564,7 +607,7 @@ export function SuppliersPage() {
           <div className="mt-4 flex items-center justify-between gap-2">
             <StarRow rating={summary.avgRating} />
           </div>
-        </div>
+        </button>
       </div>
 
       {/* 5 Pill Tabs */}

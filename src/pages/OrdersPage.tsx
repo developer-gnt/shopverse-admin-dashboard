@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ProductImage } from '../components/ProductImage';
 import { FulfillmentStatusBadge, PaymentStatusBadge } from '../components/StatusBadge';
 import { apiFetch, downloadCsv } from '../lib/api';
@@ -65,10 +65,12 @@ type OrderTabId =
 
 export function OrdersPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { addToast } = useUiStore();
 
-  const [activeTab, setActiveTab] = useState<OrderTabId>('all');
+  const initialTab = (searchParams.get('tab') as OrderTabId | null) || 'all';
+  const [activeTab, setActiveTab] = useState<OrderTabId>(initialTab);
   const [search, setSearch] = useState('');
   const [paymentFilter, setPaymentFilter] = useState<'all' | PaymentStatus>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | FulfillmentStatus>('all');
@@ -346,6 +348,11 @@ export function OrdersPage() {
       subtext: 'vs. previous period',
       icon: ShoppingCart,
       iconClass: 'bg-primary text-bg-main',
+      isSelected: activeTab === 'all',
+      onClick: () => {
+        setActiveTab('all');
+        setPage(1);
+      },
     },
     {
       label: 'Pending',
@@ -354,6 +361,11 @@ export function OrdersPage() {
       subtext: 'unfulfilled queue',
       icon: Hourglass,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      isSelected: activeTab === 'unfulfilled',
+      onClick: () => {
+        setActiveTab('unfulfilled');
+        setPage(1);
+      },
     },
     {
       label: 'Shipped',
@@ -362,6 +374,11 @@ export function OrdersPage() {
       subtext: 'in transit & dispatch',
       icon: Truck,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      isSelected: activeTab === 'shipped',
+      onClick: () => {
+        setActiveTab('shipped');
+        setPage(1);
+      },
     },
     {
       label: 'Delivered',
@@ -370,6 +387,11 @@ export function OrdersPage() {
       subtext: 'completed orders',
       icon: CheckCircle2,
       iconClass: 'bg-primary/20 text-primary border border-primary/30',
+      isSelected: activeTab === 'delivered',
+      onClick: () => {
+        setActiveTab('delivered');
+        setPage(1);
+      },
     },
   ];
 
@@ -442,9 +464,16 @@ export function OrdersPage() {
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
-            <div
+            <button
               key={card.label}
-              className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40"
+              type="button"
+              onClick={card.onClick}
+              aria-pressed={card.isSelected}
+              className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
+                card.isSelected
+                  ? 'border-primary ring-1 ring-primary/40'
+                  : 'border-border-subtle hover:border-primary/40'
+              }`}
             >
               <div className="flex items-start gap-3.5">
                 <div
@@ -466,7 +495,7 @@ export function OrdersPage() {
                   {card.badgeText}
                 </span>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

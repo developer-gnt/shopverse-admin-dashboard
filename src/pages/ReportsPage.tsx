@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
 import type { GranularityOption } from '../components/charts/RevenueGrowthChart';
 import { apiFetch, downloadCsv } from '../lib/api';
 import { formatINR, formatNumberIN } from '../shared/format';
@@ -130,6 +131,7 @@ function buildSmoothPath(points: { x: number; y: number }[]): string {
 }
 
 export function ReportsPage() {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { dateRange, addToast } = useUiStore();
 
@@ -314,6 +316,7 @@ export function ReportsPage() {
       subtext: 'verified paid orders',
       icon: ShoppingCart,
       iconClass: 'bg-primary text-bg-main',
+      onClick: () => setPreviewReportType('sales'),
     },
     {
       label: 'Total Orders',
@@ -322,6 +325,7 @@ export function ReportsPage() {
       subtext: DATE_RANGE_LABELS[dateRange],
       icon: ShoppingBag,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      onClick: () => navigate('/admin/orders'),
     },
     {
       label: 'Total Customers',
@@ -330,6 +334,7 @@ export function ReportsPage() {
       subtext: 'storefront accounts',
       icon: Users,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      onClick: () => navigate('/admin/customers'),
     },
     {
       label: 'Avg. Order Value',
@@ -338,6 +343,7 @@ export function ReportsPage() {
       subtext: 'gross product margin',
       icon: BarChart3,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      onClick: () => setPreviewReportType('product'),
     },
   ];
 
@@ -389,9 +395,11 @@ export function ReportsPage() {
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
-            <div
+            <button
               key={card.label}
-              className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40"
+              type="button"
+              onClick={card.onClick}
+              className="flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 text-left transition-colors hover:border-primary/40"
             >
               <div className="flex items-start gap-3.5">
                 <div
@@ -413,7 +421,7 @@ export function ReportsPage() {
                   {card.delta}
                 </span>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

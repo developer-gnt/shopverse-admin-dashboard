@@ -24,7 +24,6 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { ProductImage } from '../components/ProductImage';
-import { CsvPreviewTable, parseAndValidateCsv } from '../components/CsvPreviewTable';
 import { apiFetch, downloadCsv } from '../lib/api';
 import {
   calculateDiscountPct,
@@ -55,15 +54,15 @@ interface ProductsResponse {
 const variantFormSchema = z.object({
   id: z.string().optional(),
   sku: z.string().trim().min(2, 'SKU required'),
-  supplierSku: z.string().trim().min(2, 'Supplier SKU required'),
-  supplierId: z.string().trim().min(1, 'Supplier required'),
+  supplierSku: z.string().trim().optional(),
+  supplierId: z.string().trim().optional(),
   size: z.string().trim().min(1, 'Size required'),
   color: z.string().trim().min(1, 'Color required'),
   mrpRupees: z.coerce.number().positive('MRP must be > 0'),
   sellingRupees: z.coerce.number().positive('Selling price must be > 0'),
   costRupees: z.coerce.number().nonnegative('Supplier cost >= 0'),
   isAvailable: z.boolean(),
-  imageUrl: z.string().trim().min(1, 'Image URL required'),
+  imageUrl: z.string().trim().optional(),
 });
 
 const productFormSchema = z.object({
@@ -99,12 +98,8 @@ export function ProductsPage() {
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
   const [modalOpen, setModalOpen] = useState(searchParams.get('new') === '1');
-  const [importModalOpen, setImportModalOpen] = useState(searchParams.get('import') === '1');
   const [editingProduct, setEditingProduct] = useState<ProductWithVariants | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
-  const [csvImportText, setCsvImportText] = useState(
-    'title,categorySlug,gstRatePct,sku,supplierSku,size,color,mrpRupees,sellingRupees,costRupees\nAeroFit Mesh Training Shoes,footwear,12,SV-FIT-01,APX-FIT-01,UK 9,Charcoal,5999,3999,2400'
-  );
 
   const categoriesQuery = useQuery({
     queryKey: ['categories'],
@@ -147,7 +142,7 @@ export function ProductsPage() {
       categoryId: '',
       gstRatePct: 18,
       isActive: true,
-      primaryImage: '/src/assets/images/product_sneakers_1796638115324.jpg',
+      primaryImage: '',
       variants: [
         {
           sku: 'SV-NEW-001',
@@ -159,7 +154,7 @@ export function ProductsPage() {
           sellingRupees: 1999,
           costRupees: 1150,
           isAvailable: true,
-          imageUrl: '/src/assets/images/product_sneakers_1796638115324.jpg',
+          imageUrl: '',
         },
       ],
     },
@@ -178,10 +173,6 @@ export function ProductsPage() {
       openCreateModal();
       searchParams.delete('new');
       setSearchParams(searchParams, { replace: true });
-    } else if (searchParams.get('import') === '1') {
-      setImportModalOpen(true);
-      searchParams.delete('import');
-      setSearchParams(searchParams, { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
@@ -197,7 +188,7 @@ export function ProductsPage() {
       categoryId: firstCat,
       gstRatePct: 18,
       isActive: true,
-      primaryImage: '/src/assets/images/product_sneakers_1796638115324.jpg',
+      primaryImage: '',
       variants: [
         {
           sku: `SV-${Date.now().toString().slice(-5)}`,
@@ -209,7 +200,7 @@ export function ProductsPage() {
           sellingRupees: 1999,
           costRupees: 1150,
           isAvailable: true,
-          imageUrl: '/src/assets/images/product_sneakers_1796638115324.jpg',
+          imageUrl: '',
         },
       ],
     });
@@ -252,7 +243,7 @@ export function ProductsPage() {
         categoryId: values.categoryId,
         gstRatePct: values.gstRatePct,
         isActive: values.isActive,
-        images: [values.primaryImage],
+        images: values.primaryImage ? [values.primaryImage] : [],
         variants: values.variants.map((v) => ({
           id: v.id,
           sku: v.sku,
@@ -322,78 +313,6 @@ export function ProductsPage() {
       addToast('info', 'Product archive status updated.');
       queryClient.invalidateQueries({ queryKey: ['products-page'] });
       queryClient.invalidateQueries({ queryKey: ['products'] });
-      queryClient.invalidateQueries({ queryKey: ['inventory'] });
-    },
-    onError: (err: Error) => addToast('error', err.message),
-  });
-
-  const importCsvMutation = useMutation({
-    mutationFn: async () => {
-      const lines = csvImportText
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter(Boolean);
-      if (lines.length < 2) throw new Error('Provide a header row and at least one product row.');
-      const categoriesList = categoriesQuery.data?.categories ?? [];
-      const suppliersList = suppliersQuery.data?.suppliers ?? [];
-      const defaultCatId = categoriesList[0]?.id;
-      const defaultSupId = suppliersList[0]?.id;
-      if (!defaultCatId || !defaultSupId) {
-        throw new Error('Categories and suppliers must exist before importing.');
-      }
-
-      let importedCount = 0;
-      for (const row of lines.slice(1)) {
-        const cols = row.split(',').map((c) => c.trim());
-        const [
-          title,
-          categorySlug,
-          gstRatePct,
-          sku,
-          supplierSku,
-          size,
-          color,
-          mrpRupees,
-          sellingRupees,
-          costRupees,
-        ] = cols;
-        if (!title || !sku) continue;
-        const matchedCat = categoriesList.find(
-          (c) => c.slug.toLowerCase() === (categorySlug || '').toLowerCase()
-        );
-        await apiFetch('/api/admin/products', {
-          method: 'POST',
-          body: JSON.stringify({
-            title,
-            description: `${title} — Imported via ShopVerse catalog CSV.`,
-            categoryId: matchedCat?.id || defaultCatId,
-            gstRatePct: Number(gstRatePct) || 18,
-            isActive: true,
-            images: ['/src/assets/images/product_sneakers_1796638115324.jpg'],
-            variants: [
-              {
-                sku,
-                supplierSku: supplierSku || sku,
-                supplierId: defaultSupId,
-                size: size || 'Standard',
-                color: color || 'Black',
-                mrpPaise: Math.round((Number(mrpRupees) || 1999) * 100),
-                sellingPricePaise: Math.round((Number(sellingRupees) || 1499) * 100),
-                supplierCostPaise: Math.round((Number(costRupees) || 900) * 100),
-                isAvailable: true,
-                imageUrl: '/src/assets/images/product_sneakers_1796638115324.jpg',
-              },
-            ],
-          }),
-        });
-        importedCount += 1;
-      }
-      return importedCount;
-    },
-    onSuccess: (count) => {
-      addToast('success', `Imported ${count} product${count === 1 ? '' : 's'} into catalog.`);
-      setImportModalOpen(false);
-      queryClient.invalidateQueries({ queryKey: ['products-page'] });
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
     },
     onError: (err: Error) => addToast('error', err.message),
@@ -536,6 +455,13 @@ export function ProductsPage() {
       subtext: 'active catalog items',
       icon: Package,
       iconClass: 'bg-primary text-bg-main',
+      isSelected: statusFilter === 'all' && availabilityFilter === 'all' && categoryFilter === 'all',
+      onClick: () => {
+        setCategoryFilter('all');
+        setStatusFilter('all');
+        setAvailabilityFilter('all');
+        setPage(1);
+      },
     },
     {
       label: 'Active Products',
@@ -545,6 +471,12 @@ export function ProductsPage() {
       subtext: 'visible on storefront',
       icon: CheckCircle2,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      isSelected: statusFilter === 'active' && availabilityFilter === 'all',
+      onClick: () => {
+        setStatusFilter('active');
+        setAvailabilityFilter('all');
+        setPage(1);
+      },
     },
     {
       label: 'Inactive Products',
@@ -554,6 +486,12 @@ export function ProductsPage() {
       subtext: 'hidden from buyers',
       icon: EyeOff,
       iconClass: 'bg-bg-card-secondary text-text-primary border border-border-subtle',
+      isSelected: statusFilter === 'inactive' && availabilityFilter === 'all',
+      onClick: () => {
+        setStatusFilter('inactive');
+        setAvailabilityFilter('all');
+        setPage(1);
+      },
     },
     {
       label: 'Out of Stock SKUs',
@@ -563,6 +501,12 @@ export function ProductsPage() {
       subtext: 'supplier availability flags',
       icon: AlertTriangle,
       iconClass: 'bg-bg-card-secondary text-status-warning border border-border-subtle',
+      isSelected: availabilityFilter === 'out_of_stock',
+      onClick: () => {
+        setStatusFilter('all');
+        setAvailabilityFilter('out_of_stock');
+        setPage(1);
+      },
     },
   ];
 
@@ -602,15 +546,6 @@ export function ProductsPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => setImportModalOpen(true)}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-border-subtle bg-bg-card px-4 text-xs font-medium text-text-primary transition-colors hover:border-primary/40 whitespace-nowrap"
-          >
-            <Upload className="h-3.5 w-3.5 text-text-secondary" />
-            <span>Import</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => handleExportCsv()}
             className="inline-flex h-10 items-center gap-2 rounded-xl border border-border-subtle bg-bg-card px-4 text-xs font-medium text-text-primary transition-colors hover:border-primary/40 whitespace-nowrap"
           >
@@ -634,9 +569,15 @@ export function ProductsPage() {
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
-            <div
+            <button
               key={card.label}
-              className="flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-card p-5 transition-colors hover:border-primary/40"
+              type="button"
+              onClick={card.onClick}
+              aria-pressed={card.isSelected}
+              className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${card.isSelected
+                ? 'border-primary ring-1 ring-primary/40'
+                : 'border-border-subtle hover:border-primary/40'
+                }`}
             >
               <div className="flex items-start gap-3.5">
                 <div
@@ -654,9 +595,8 @@ export function ProductsPage() {
               <div className="mt-4 flex items-center justify-between gap-2 text-xs">
                 <span className="truncate text-[11px] text-text-muted">{card.subtext}</span>
                 <span
-                  className={`tabular-nums inline-flex shrink-0 items-center gap-0.5 font-semibold whitespace-nowrap ${
-                    card.positive ? 'text-status-success' : 'text-status-error'
-                  }`}
+                  className={`tabular-nums inline-flex shrink-0 items-center gap-0.5 font-semibold whitespace-nowrap ${card.positive ? 'text-status-success' : 'text-status-error'
+                    }`}
                 >
                   {card.positive ? (
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -666,7 +606,7 @@ export function ProductsPage() {
                   {card.delta}
                 </span>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>
@@ -680,11 +620,10 @@ export function ProductsPage() {
               setCategoryFilter('all');
               setPage(1);
             }}
-            className={`rounded-full px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
-              categoryFilter === 'all'
-                ? 'bg-primary text-bg-main font-semibold'
-                : 'text-text-secondary hover:bg-bg-card-secondary hover:text-text-primary'
-            }`}
+            className={`rounded-full px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap ${categoryFilter === 'all'
+              ? 'bg-primary text-bg-main font-semibold'
+              : 'text-text-secondary hover:bg-bg-card-secondary hover:text-text-primary'
+              }`}
           >
             <span className="tabular-nums">All Products ({formatNumberIN(summary.total)})</span>
           </button>
@@ -700,11 +639,10 @@ export function ProductsPage() {
                   setCategoryFilter(cat.id);
                   setPage(1);
                 }}
-                className={`rounded-full px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
-                  isActive
-                    ? 'bg-primary text-bg-main font-semibold'
-                    : 'text-text-secondary hover:bg-bg-card-secondary hover:text-text-primary'
-                }`}
+                className={`rounded-full px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap ${isActive
+                  ? 'bg-primary text-bg-main font-semibold'
+                  : 'text-text-secondary hover:bg-bg-card-secondary hover:text-text-primary'
+                  }`}
               >
                 <span className="tabular-nums">
                   {cat.name} ({formatNumberIN(count)})
@@ -782,11 +720,10 @@ export function ProductsPage() {
             <button
               type="button"
               onClick={() => setMoreFiltersOpen((v) => !v)}
-              className={`inline-flex h-10 items-center gap-2 rounded-xl border px-3.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                moreFiltersOpen
-                  ? 'border-primary bg-primary/15 text-primary'
-                  : 'border-border-subtle bg-bg-card text-text-primary hover:border-primary/40'
-              }`}
+              className={`inline-flex h-10 items-center gap-2 rounded-xl border px-3.5 text-xs font-medium transition-colors whitespace-nowrap ${moreFiltersOpen
+                ? 'border-primary bg-primary/15 text-primary'
+                : 'border-border-subtle bg-bg-card text-text-primary hover:border-primary/40'
+                }`}
             >
               <Filter className="h-3.5 w-3.5" />
               <span>More Filters</span>
@@ -812,20 +749,20 @@ export function ProductsPage() {
                 statusFilter !== 'all' ||
                 availabilityFilter !== 'all' ||
                 search) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCategoryFilter('all');
-                    setStatusFilter('all');
-                    setAvailabilityFilter('all');
-                    setSearch('');
-                    setPage(1);
-                  }}
-                  className="text-xs font-medium text-primary hover:underline"
-                >
-                  Reset Filters
-                </button>
-              )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategoryFilter('all');
+                      setStatusFilter('all');
+                      setAvailabilityFilter('all');
+                      setSearch('');
+                      setPage(1);
+                    }}
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    Reset Filters
+                  </button>
+                )}
             </div>
 
             {selectedIds.size > 0 && (
@@ -972,13 +909,12 @@ export function ProductsPage() {
 
                       <td className="px-3 py-3.5 align-middle whitespace-nowrap">
                         <span
-                          className={`tabular-nums inline-flex whitespace-nowrap rounded-md border px-2.5 py-1 text-xs font-semibold ${
-                            allOut
-                              ? 'border-status-error/30 bg-status-error/15 text-status-error'
-                              : partialOut
-                                ? 'border-status-warning/30 bg-status-warning/15 text-status-warning'
-                                : 'border-status-success/30 bg-status-success/15 text-status-success'
-                          }`}
+                          className={`tabular-nums inline-flex whitespace-nowrap rounded-md border px-2.5 py-1 text-xs font-semibold ${allOut
+                            ? 'border-status-error/30 bg-status-error/15 text-status-error'
+                            : partialOut
+                              ? 'border-status-warning/30 bg-status-warning/15 text-status-warning'
+                              : 'border-status-success/30 bg-status-success/15 text-status-success'
+                            }`}
                         >
                           {allOut
                             ? 'Out of Stock'
@@ -1004,14 +940,12 @@ export function ProductsPage() {
                           className="inline-flex items-center gap-2.5 whitespace-nowrap disabled:opacity-50"
                         >
                           <span
-                            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                              product.isActive ? 'bg-primary' : 'bg-bg-card-secondary border border-border-subtle'
-                            }`}
+                            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${product.isActive ? 'bg-primary' : 'bg-bg-card-secondary border border-border-subtle'
+                              }`}
                           >
                             <span
-                              className={`inline-block h-4.5 w-4.5 transform rounded-full bg-bg-main transition-transform ${
-                                product.isActive ? 'translate-x-5.5 bg-white' : 'translate-x-1 bg-text-secondary'
-                              }`}
+                              className={`inline-block h-4.5 w-4.5 transform rounded-full bg-bg-main transition-transform ${product.isActive ? 'translate-x-5.5 bg-white' : 'translate-x-1 bg-text-secondary'
+                                }`}
                             />
                           </span>
                           <span className="text-xs font-medium text-text-primary">
@@ -1130,11 +1064,10 @@ export function ProductsPage() {
                   key={item}
                   type="button"
                   onClick={() => setPage(item)}
-                  className={`tabular-nums inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs font-medium transition-colors ${
-                    safePage === item
-                      ? 'bg-primary text-bg-main font-semibold'
-                      : 'border border-border-subtle bg-bg-card-secondary text-text-secondary hover:text-text-primary'
-                  }`}
+                  className={`tabular-nums inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs font-medium transition-colors ${safePage === item
+                    ? 'bg-primary text-bg-main font-semibold'
+                    : 'border border-border-subtle bg-bg-card-secondary text-text-secondary hover:text-text-primary'
+                    }`}
                 >
                   {item}
                 </button>
@@ -1153,73 +1086,6 @@ export function ProductsPage() {
           </div>
         </div>
       </div>
-
-      {/* CSV Import Modal */}
-      {importModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-xl rounded-2xl border border-border-subtle bg-bg-card p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-              <h2 className="text-lg font-semibold text-text-primary">Import Products via CSV</h2>
-              <button
-                type="button"
-                onClick={() => setImportModalOpen(false)}
-                className="text-text-muted hover:text-text-primary"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <p className="mt-2 text-xs text-text-secondary">
-              Paste CSV rows using columns:{' '}
-              <code className="font-mono text-primary">
-                title,categorySlug,gstRatePct,sku,supplierSku,size,color,mrpRupees,sellingRupees,costRupees
-              </code>
-            </p>
-            <textarea
-              rows={5}
-              value={csvImportText}
-              onChange={(e) => setCsvImportText(e.target.value)}
-              className="mt-3 w-full rounded-xl border border-border-subtle bg-bg-main p-3 font-mono text-xs text-text-primary outline-none focus:border-primary"
-            />
-            <CsvPreviewTable
-              csvText={csvImportText}
-              requiredColumns={['title', 'sku', 'sellingRupees']}
-              validateCell={(col, val) => {
-                if (
-                  (col === 'mrpRupees' || col === 'sellingRupees' || col === 'costRupees' || col === 'gstRatePct') &&
-                  val &&
-                  (!Number.isFinite(Number(val)) || Number(val) < 0)
-                ) {
-                  return 'Must be a valid number';
-                }
-                return null;
-              }}
-            />
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setImportModalOpen(false)}
-                className="rounded-xl border border-border-subtle bg-bg-card-secondary px-4 py-2 text-xs text-text-secondary"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={
-                  importCsvMutation.isPending ||
-                  (() => {
-                    const p = parseAndValidateCsv(csvImportText, ['title', 'sku', 'sellingRupees']);
-                    return p.errorCount > 0 || p.rows.length === 0;
-                  })()
-                }
-                onClick={() => importCsvMutation.mutate()}
-                className="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-bg-main hover:bg-primary-light disabled:opacity-60"
-              >
-                {importCsvMutation.isPending ? 'Importing...' : 'Import Products'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Add / Edit Product Modal */}
       {modalOpen && (
@@ -1241,7 +1107,18 @@ export function ProductsPage() {
 
             <form
               className="mt-5 space-y-5"
-              onSubmit={handleSubmit((vals) => saveProductMutation.mutate(vals))}
+              onSubmit={handleSubmit(
+                (vals) => saveProductMutation.mutate(vals),
+                (formErrors) => {
+                  const firstMsg =
+                    formErrors.title?.message ||
+                    formErrors.description?.message ||
+                    formErrors.categoryId?.message ||
+                    formErrors.primaryImage?.message ||
+                    'Please check all required product and variant fields.';
+                  addToast('error', String(firstMsg));
+                }
+              )}
             >
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
@@ -1250,7 +1127,7 @@ export function ProductsPage() {
                   </label>
                   <input
                     {...register('title')}
-                    className="w-full rounded-xl border border-border-subtle bg-bg-main px-3 py-2 text-sm text-text-primary outline-none focus:border-primary"
+                    className="w-full rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/40 outline-none transition-colors hover:border-white/25 focus:border-primary focus:bg-white/[0.13] focus:ring-2 focus:ring-primary/25"
                     placeholder="Air Stride Carbon Pro Running Sneakers"
                   />
                   {errors.title && (
@@ -1264,7 +1141,7 @@ export function ProductsPage() {
                   </label>
                   <input
                     {...register('slug')}
-                    className="w-full rounded-xl border border-border-subtle bg-bg-main px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-primary"
+                    className="w-full rounded-xl border border-white/15 bg-white/10 px-3 py-2 font-mono text-xs text-white placeholder:text-white/40 outline-none transition-colors hover:border-white/25 focus:border-primary focus:bg-white/[0.13] focus:ring-2 focus:ring-primary/25"
                     placeholder="air-stride-carbon-pro"
                   />
                 </div>
@@ -1276,10 +1153,10 @@ export function ProductsPage() {
                     </label>
                     <select
                       {...register('categoryId')}
-                      className="w-full rounded-xl border border-border-subtle bg-bg-main px-3 py-2 text-xs text-text-primary outline-none focus:border-primary"
+                      className="w-full rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs text-white outline-none transition-colors hover:border-white/25 focus:border-primary focus:bg-white/[0.13] focus:ring-2 focus:ring-primary/25"
                     >
                       {categories.map((c) => (
-                        <option key={c.id} value={c.id}>
+                        <option key={c.id} value={c.id} className="bg-bg-card text-text-primary">
                           {c.name}
                         </option>
                       ))}
@@ -1293,7 +1170,7 @@ export function ProductsPage() {
                       type="number"
                       step="0.5"
                       {...register('gstRatePct')}
-                      className="w-full rounded-xl border border-border-subtle bg-bg-main px-3 py-2 text-xs text-text-primary outline-none focus:border-primary"
+                      className="w-full rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs text-white placeholder:text-white/40 outline-none transition-colors hover:border-white/25 focus:border-primary focus:bg-white/[0.13] focus:ring-2 focus:ring-primary/25"
                     />
                   </div>
                 </div>
@@ -1305,7 +1182,7 @@ export function ProductsPage() {
                   <textarea
                     rows={3}
                     {...register('description')}
-                    className="w-full rounded-xl border border-border-subtle bg-bg-main px-3 py-2 text-xs text-text-primary outline-none focus:border-primary"
+                    className="w-full rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs text-white placeholder:text-white/40 outline-none transition-colors hover:border-white/25 focus:border-primary focus:bg-white/[0.13] focus:ring-2 focus:ring-primary/25"
                   />
                 </div>
 
@@ -1321,7 +1198,7 @@ export function ProductsPage() {
                     />
                     <input
                       {...register('primaryImage')}
-                      className="min-w-[220px] flex-1 rounded-xl border border-border-subtle bg-bg-main px-3 py-2 text-xs text-text-primary outline-none focus:border-primary"
+                      className="min-w-[220px] flex-1 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs text-white placeholder:text-white/40 outline-none transition-colors hover:border-white/25 focus:border-primary focus:bg-white/[0.13] focus:ring-2 focus:ring-primary/25"
                     />
                     <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-border-subtle bg-bg-card-secondary px-3 py-2 text-xs font-medium text-text-primary hover:border-primary/40">
                       <Upload className="h-3.5 w-3.5" />
@@ -1401,7 +1278,7 @@ export function ProductsPage() {
                           <label className="mb-1 block text-[11px] text-text-muted">SKU</label>
                           <input
                             {...register(`variants.${index}.sku`)}
-                            className="w-full rounded-lg border border-border-subtle bg-bg-card px-2.5 py-1.5 font-mono text-xs text-text-primary outline-none"
+                            className="w-full rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 font-mono text-xs text-white outline-none transition-colors hover:border-white/25 focus:border-primary focus:bg-white/[0.13]"
                           />
                         </div>
                         <div>
@@ -1410,17 +1287,20 @@ export function ProductsPage() {
                           </label>
                           <input
                             {...register(`variants.${index}.supplierSku`)}
-                            className="w-full rounded-lg border border-border-subtle bg-bg-card px-2.5 py-1.5 font-mono text-xs text-text-primary outline-none"
+                            className="w-full rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 font-mono text-xs text-white outline-none transition-colors hover:border-white/25 focus:border-primary focus:bg-white/[0.13]"
                           />
                         </div>
                         <div className="col-span-2">
                           <label className="mb-1 block text-[11px] text-text-muted">Supplier</label>
                           <select
                             {...register(`variants.${index}.supplierId`)}
-                            className="w-full rounded-lg border border-border-subtle bg-bg-card px-2.5 py-1.5 text-xs text-text-primary outline-none"
+                            className="w-full rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs text-white outline-none transition-colors hover:border-white/25 focus:border-primary focus:bg-white/[0.13]"
                           >
+                            <option value="" className="bg-bg-card text-text-primary">
+                              Direct / No Supplier
+                            </option>
                             {suppliers.map((s) => (
-                              <option key={s.id} value={s.id}>
+                              <option key={s.id} value={s.id} className="bg-bg-card text-text-primary">
                                 {s.name}
                               </option>
                             ))}
@@ -1431,14 +1311,14 @@ export function ProductsPage() {
                           <label className="mb-1 block text-[11px] text-text-muted">Size</label>
                           <input
                             {...register(`variants.${index}.size`)}
-                            className="w-full rounded-lg border border-border-subtle bg-bg-card px-2.5 py-1.5 text-xs text-text-primary outline-none"
+                            className="w-full rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs text-white outline-none transition-colors hover:border-white/25 focus:border-primary focus:bg-white/[0.13]"
                           />
                         </div>
                         <div>
                           <label className="mb-1 block text-[11px] text-text-muted">Color</label>
                           <input
                             {...register(`variants.${index}.color`)}
-                            className="w-full rounded-lg border border-border-subtle bg-bg-card px-2.5 py-1.5 text-xs text-text-primary outline-none"
+                            className="w-full rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs text-white outline-none transition-colors hover:border-white/25 focus:border-primary focus:bg-white/[0.13]"
                           />
                         </div>
                         <div>
@@ -1447,7 +1327,7 @@ export function ProductsPage() {
                             type="number"
                             step="0.01"
                             {...register(`variants.${index}.mrpRupees`)}
-                            className="w-full rounded-lg border border-border-subtle bg-bg-card px-2.5 py-1.5 text-xs text-text-primary outline-none"
+                            className="w-full rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs text-white outline-none transition-colors hover:border-white/25 focus:border-primary focus:bg-white/[0.13]"
                           />
                         </div>
                         <div>
@@ -1458,7 +1338,7 @@ export function ProductsPage() {
                             type="number"
                             step="0.01"
                             {...register(`variants.${index}.sellingRupees`)}
-                            className="w-full rounded-lg border border-border-subtle bg-bg-card px-2.5 py-1.5 text-xs text-text-primary outline-none"
+                            className="w-full rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs text-white outline-none transition-colors hover:border-white/25 focus:border-primary focus:bg-white/[0.13]"
                           />
                         </div>
                         <div>
@@ -1469,7 +1349,7 @@ export function ProductsPage() {
                             type="number"
                             step="0.01"
                             {...register(`variants.${index}.costRupees`)}
-                            className="w-full rounded-lg border border-border-subtle bg-bg-card px-2.5 py-1.5 text-xs text-text-primary outline-none"
+                            className="w-full rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs text-white outline-none transition-colors hover:border-white/25 focus:border-primary focus:bg-white/[0.13]"
                           />
                         </div>
                         <div className="col-span-2 flex items-end pb-1.5">
