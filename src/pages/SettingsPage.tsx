@@ -246,7 +246,7 @@ export function SettingsPage() {
         day: 'numeric',
         year: 'numeric',
       })
-    : 'Mar 10, 2024';
+    : '—';
 
   const lastLoginLabel = user?.lastLoginAt
     ? new Date(user.lastLoginAt).toLocaleString('en-IN', {

@@ -390,11 +390,13 @@ export function ReviewsPage() {
           type="button"
           onClick={() => {
             setStatusTab('published');
+            setVerifiedOnly(false);
+            setRatingFilter('all');
             setPage(1);
           }}
-          aria-pressed={statusTab === 'published'}
+          aria-pressed={statusTab === 'published' && !verifiedOnly && ratingFilter === 'all'}
           className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
-            statusTab === 'published'
+            statusTab === 'published' && !verifiedOnly && ratingFilter === 'all'
               ? 'border-primary ring-1 ring-primary/40'
               : 'border-border-subtle hover:border-primary/40'
           }`}
@@ -419,12 +421,14 @@ export function ReviewsPage() {
         <button
           type="button"
           onClick={() => {
-            setVerifiedOnly((v) => !v);
+            setStatusTab('all');
+            setVerifiedOnly(true);
+            setRatingFilter('all');
             setPage(1);
           }}
-          aria-pressed={verifiedOnly}
+          aria-pressed={statusTab === 'all' && verifiedOnly && ratingFilter === 'all'}
           className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
-            verifiedOnly
+            statusTab === 'all' && verifiedOnly && ratingFilter === 'all'
               ? 'border-primary ring-1 ring-primary/40'
               : 'border-border-subtle hover:border-primary/40'
           }`}
@@ -455,11 +459,13 @@ export function ReviewsPage() {
           type="button"
           onClick={() => {
             setStatusTab('pending');
+            setVerifiedOnly(false);
+            setRatingFilter('all');
             setPage(1);
           }}
-          aria-pressed={statusTab === 'pending'}
+          aria-pressed={statusTab === 'pending' && !verifiedOnly && ratingFilter === 'all'}
           className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
-            statusTab === 'pending'
+            statusTab === 'pending' && !verifiedOnly && ratingFilter === 'all'
               ? 'border-primary ring-1 ring-primary/40'
               : 'border-border-subtle hover:border-primary/40'
           }`}

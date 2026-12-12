@@ -162,10 +162,13 @@ export function ProductVariantsPage() {
 
         <button
           type="button"
-          onClick={() => setAvailabilityFilter('available')}
-          aria-pressed={availabilityFilter === 'available'}
+          onClick={() => {
+            setAvailabilityFilter('available');
+            setCategoryFilter('all');
+          }}
+          aria-pressed={availabilityFilter === 'available' && categoryFilter === 'all'}
           className={`flex cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
-            availabilityFilter === 'available'
+            availabilityFilter === 'available' && categoryFilter === 'all'
               ? 'border-primary ring-1 ring-primary/40'
               : 'border-border-subtle hover:border-primary/40'
           }`}
@@ -205,10 +208,13 @@ export function ProductVariantsPage() {
 
         <button
           type="button"
-          onClick={() => setAvailabilityFilter('out_of_stock')}
-          aria-pressed={availabilityFilter === 'out_of_stock'}
+          onClick={() => {
+            setAvailabilityFilter('out_of_stock');
+            setCategoryFilter('all');
+          }}
+          aria-pressed={availabilityFilter === 'out_of_stock' && categoryFilter === 'all'}
           className={`flex cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
-            availabilityFilter === 'out_of_stock'
+            availabilityFilter === 'out_of_stock' && categoryFilter === 'all'
               ? 'border-primary ring-1 ring-primary/40'
               : 'border-border-subtle hover:border-primary/40'
           }`}

@@ -522,11 +522,12 @@ export function SuppliersPage() {
           type="button"
           onClick={() => {
             setSegment('active');
+            setRatingFilter('0');
             setPage(1);
           }}
-          aria-pressed={segment === 'active'}
+          aria-pressed={segment === 'active' && ratingFilter === '0'}
           className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
-            segment === 'active'
+            segment === 'active' && ratingFilter === '0'
               ? 'border-primary ring-1 ring-primary/40'
               : 'border-border-subtle hover:border-primary/40'
           }`}
@@ -585,9 +586,9 @@ export function SuppliersPage() {
             setRatingFilter('4');
             setPage(1);
           }}
-          aria-pressed={ratingFilter === '4'}
+          aria-pressed={segment === 'all' && ratingFilter === '4'}
           className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
-            ratingFilter === '4'
+            segment === 'all' && ratingFilter === '4'
               ? 'border-primary ring-1 ring-primary/40'
               : 'border-border-subtle hover:border-primary/40'
           }`}

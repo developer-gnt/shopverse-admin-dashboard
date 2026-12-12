@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Lock, LogOut, ShieldAlert, ShoppingBag } from 'lucide-react';
+import { Eye, EyeOff, Lock, LogOut, ShieldAlert, ShoppingBag } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { apiFetch } from '../lib/api';
 import type { PublicUser } from '../shared/types';
@@ -16,6 +16,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState('admin@shopverse.store');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const authQuery = useQuery({
@@ -203,29 +204,49 @@ export function AuthGate({ children }: { children: ReactNode }) {
               <label className="mb-1.5 block text-xs font-medium text-text-secondary">
                 Admin Password (min. 8 characters)
               </label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-border-subtle bg-bg-main px-3.5 py-2.5 text-sm text-text-primary outline-none focus:border-primary"
-                placeholder="Create a strong password"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded-xl border border-border-subtle bg-bg-main py-2.5 pl-3.5 pr-10 text-sm text-text-primary outline-none focus:border-primary"
+                  placeholder="Create a strong password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 z-10 -translate-y-1/2 cursor-pointer p-1 text-text-secondary transition-colors hover:text-primary"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-medium text-text-secondary">
                 Confirm Password
               </label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-xl border border-border-subtle bg-bg-main px-3.5 py-2.5 text-sm text-text-primary outline-none focus:border-primary"
-                placeholder="Repeat password"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full rounded-xl border border-border-subtle bg-bg-main py-2.5 pl-3.5 pr-10 text-sm text-text-primary outline-none focus:border-primary"
+                  placeholder="Repeat password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 z-10 -translate-y-1/2 cursor-pointer p-1 text-text-secondary transition-colors hover:text-primary"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
             <button
               type="submit"
@@ -262,14 +283,24 @@ export function AuthGate({ children }: { children: ReactNode }) {
               <label className="mb-1.5 block text-xs font-medium text-text-secondary">
                 Password {status?.envPasscodeActive ? 'or Admin Passcode' : ''}
               </label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-border-subtle bg-bg-main px-3.5 py-2.5 text-sm text-text-primary outline-none focus:border-primary"
-                placeholder="Enter your password"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded-xl border border-border-subtle bg-bg-main py-2.5 pl-3.5 pr-10 text-sm text-text-primary outline-none focus:border-primary"
+                  placeholder="Enter your password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 z-10 -translate-y-1/2 cursor-pointer p-1 text-text-secondary transition-colors hover:text-primary"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
             <button
               type="submit"

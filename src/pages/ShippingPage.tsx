@@ -68,6 +68,7 @@ export function ShippingPage() {
   const [calcResult, setCalcResult] = useState<RateCalcResult | null>(null);
 
   // Bulk labels & manifests state
+  const [manifestFilter, setManifestFilter] = useState<'all' | 'awaiting_awb'>('all');
   const [selectedOrderIds, setSelectedOrderIds] = useState<Set<string>>(new Set());
   const [selectedCourierId, setSelectedCourierId] = useState('');
   const [printPreviewMode, setPrintPreviewMode] = useState<'labels' | 'manifest' | null>(null);
@@ -211,11 +212,19 @@ export function ShippingPage() {
     setZoneModalOpen(true);
   };
 
+  const visibleDispatchOrders =
+    manifestFilter === 'awaiting_awb'
+      ? dispatchOrders.filter((o) => !o.trackingNumber)
+      : dispatchOrders;
+
   const toggleSelectAllOrders = () => {
-    if (dispatchOrders.length > 0 && dispatchOrders.every((o) => selectedOrderIds.has(o.id))) {
+    if (
+      visibleDispatchOrders.length > 0 &&
+      visibleDispatchOrders.every((o) => selectedOrderIds.has(o.id))
+    ) {
       setSelectedOrderIds(new Set());
     } else {
-      setSelectedOrderIds(new Set(dispatchOrders.map((o) => o.id)));
+      setSelectedOrderIds(new Set(visibleDispatchOrders.map((o) => o.id)));
     }
   };
 
@@ -226,7 +235,7 @@ export function ShippingPage() {
     setSelectedOrderIds(next);
   };
 
-  const selectedOrders = dispatchOrders.filter((o) => selectedOrderIds.has(o.id));
+  const selectedOrders = visibleDispatchOrders.filter((o) => selectedOrderIds.has(o.id));
   const activeZonesCount = zones.filter((z) => z.isActive).length;
   const activeCouriersCount = couriers.filter((c) => c.isActive).length;
   const pendingAwbCount = dispatchOrders.filter((o) => !o.trackingNumber).length;
@@ -306,10 +315,13 @@ export function ShippingPage() {
 
         <button
           type="button"
-          onClick={() => setActiveTab('manifests')}
-          aria-pressed={activeTab === 'manifests'}
+          onClick={() => {
+            setActiveTab('manifests');
+            setManifestFilter('awaiting_awb');
+          }}
+          aria-pressed={activeTab === 'manifests' && manifestFilter === 'awaiting_awb'}
           className={`cursor-pointer rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
-            activeTab === 'manifests'
+            activeTab === 'manifests' && manifestFilter === 'awaiting_awb'
               ? 'border-primary ring-1 ring-primary/40'
               : 'border-border-subtle hover:border-primary/40'
           }`}
@@ -329,10 +341,13 @@ export function ShippingPage() {
 
         <button
           type="button"
-          onClick={() => setActiveTab('manifests')}
-          aria-pressed={activeTab === 'manifests'}
+          onClick={() => {
+            setActiveTab('manifests');
+            setManifestFilter('all');
+          }}
+          aria-pressed={activeTab === 'manifests' && manifestFilter === 'all'}
           className={`cursor-pointer rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
-            activeTab === 'manifests'
+            activeTab === 'manifests' && manifestFilter === 'all'
               ? 'border-primary ring-1 ring-primary/40'
               : 'border-border-subtle hover:border-primary/40'
           }`}
@@ -707,6 +722,31 @@ export function ShippingPage() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-bg-card p-4">
             <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex rounded-xl border border-border-subtle bg-bg-main p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setManifestFilter('all')}
+                  className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                    manifestFilter === 'all'
+                      ? 'bg-primary text-bg-main font-semibold'
+                      : 'text-text-secondary hover:text-text-primary'
+                  }`}
+                >
+                  All ({formatNumberIN(dispatchOrders.length)})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setManifestFilter('awaiting_awb')}
+                  className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                    manifestFilter === 'awaiting_awb'
+                      ? 'bg-primary text-bg-main font-semibold'
+                      : 'text-text-secondary hover:text-text-primary'
+                  }`}
+                >
+                  Awaiting AWB ({formatNumberIN(pendingAwbCount)})
+                </button>
+              </div>
+
               <select
                 aria-label="Select courier for AWB assignment"
                 value={effectiveCourierId}
@@ -767,8 +807,8 @@ export function ShippingPage() {
                         type="checkbox"
                         aria-label="Select all dispatchable orders"
                         checked={
-                          dispatchOrders.length > 0 &&
-                          dispatchOrders.every((o) => selectedOrderIds.has(o.id))
+                          visibleDispatchOrders.length > 0 &&
+                          visibleDispatchOrders.every((o) => selectedOrderIds.has(o.id))
                         }
                         onChange={toggleSelectAllOrders}
                         className="h-4 w-4 rounded accent-primary align-middle"
@@ -790,14 +830,16 @@ export function ShippingPage() {
                         </td>
                       </tr>
                     ))
-                  ) : dispatchOrders.length === 0 ? (
+                  ) : visibleDispatchOrders.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="px-4 py-12 text-center text-xs text-text-muted">
-                        No paid orders awaiting dispatch.
+                        {manifestFilter === 'awaiting_awb'
+                          ? 'No orders awaiting AWB assignment.'
+                          : 'No paid orders awaiting dispatch.'}
                       </td>
                     </tr>
                   ) : (
-                    dispatchOrders.map((o) => (
+                    visibleDispatchOrders.map((o) => (
                     <tr key={o.id} className="hover:bg-bg-card-secondary/40">
                       <td className="w-10 pl-4 pr-2 py-3.5 align-middle">
                         <input

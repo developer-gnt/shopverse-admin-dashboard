@@ -30,6 +30,11 @@
     letter-spacing: 0.005em;
   }
 
+  input[type="password"]::-ms-reveal,
+  input[type="password"]::-ms-clear {
+    display: none;
+  }
+
   /* Custom subtle dark scrollbar */
   ::-webkit-scrollbar {
     width: 8px;

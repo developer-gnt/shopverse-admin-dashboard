@@ -436,12 +436,13 @@ export function ReturnsPage() {
         <button
           type="button"
           onClick={() => {
+            setStatusTab('all');
             setTypeFilter('return');
             setPage(1);
           }}
-          aria-pressed={typeFilter === 'return'}
+          aria-pressed={statusTab === 'all' && typeFilter === 'return'}
           className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
-            typeFilter === 'return'
+            statusTab === 'all' && typeFilter === 'return'
               ? 'border-primary ring-1 ring-primary/40'
               : 'border-border-subtle hover:border-primary/40'
           }`}
@@ -467,12 +468,13 @@ export function ReturnsPage() {
         <button
           type="button"
           onClick={() => {
+            setStatusTab('all');
             setTypeFilter('refund');
             setPage(1);
           }}
-          aria-pressed={typeFilter === 'refund'}
+          aria-pressed={statusTab === 'all' && typeFilter === 'refund'}
           className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
-            typeFilter === 'refund'
+            statusTab === 'all' && typeFilter === 'refund'
               ? 'border-primary ring-1 ring-primary/40'
               : 'border-border-subtle hover:border-primary/40'
           }`}
@@ -498,12 +500,13 @@ export function ReturnsPage() {
         <button
           type="button"
           onClick={() => {
+            setTypeFilter('all');
             setStatusTab('refunded');
             setPage(1);
           }}
-          aria-pressed={statusTab === 'refunded'}
+          aria-pressed={typeFilter === 'all' && statusTab === 'refunded'}
           className={`flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-bg-card p-5 text-left transition-colors ${
-            statusTab === 'refunded'
+            typeFilter === 'all' && statusTab === 'refunded'
               ? 'border-primary ring-1 ring-primary/40'
               : 'border-border-subtle hover:border-primary/40'
           }`}
