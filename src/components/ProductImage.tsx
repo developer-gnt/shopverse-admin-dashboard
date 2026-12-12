@@ -1,5 +1,6 @@
 import { Package } from 'lucide-react';
 import { useState } from 'react';
+import { resolveMediaUrl } from '../lib/api';
 
 interface ProductImageProps {
   src?: string;
@@ -9,8 +10,9 @@ interface ProductImageProps {
 
 export function ProductImage({ src, alt, className = 'h-10 w-10 rounded-lg' }: ProductImageProps) {
   const [failed, setFailed] = useState(false);
+  const resolvedSrc = resolveMediaUrl(src);
 
-  if (!src || failed) {
+  if (!resolvedSrc || failed) {
     return (
       <div
         className={`${className} flex shrink-0 items-center justify-center border border-border-subtle bg-bg-card-secondary text-text-muted`}
@@ -23,7 +25,7 @@ export function ProductImage({ src, alt, className = 'h-10 w-10 rounded-lg' }: P
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}

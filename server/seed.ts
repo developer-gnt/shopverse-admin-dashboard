@@ -212,7 +212,7 @@ export function createInitialSeed(): StoreDatabase {
     {
       id: 'sup_lumina',
       name: 'Lumina Urban Goods',
-      contactName: 'Siddharth Rao',
+      contactName: 'Siddhart Rao',
       email: 'fulfillment@luminaurban.in',
       phone: '+91 11 4560 9912',
       city: 'Gurugram, HR',

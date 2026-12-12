@@ -19,6 +19,19 @@ export function resolveApiUrl(url: string): string {
   return `${RAW_API_BASE}${normalizedPath}`;
 }
 
+export function resolveMediaUrl(src?: string): string | undefined {
+  if (!src) return src;
+  if (/^(https?:|data:|blob:)/i.test(src)) return src;
+  if (src.startsWith('/uploads/') && /^https?:\/\//i.test(RAW_API_BASE)) {
+    try {
+      return `${new URL(RAW_API_BASE).origin}${src}`;
+    } catch {
+      return src;
+    }
+  }
+  return src;
+}
+
 export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   const method = (init.method || 'GET').toUpperCase();
