@@ -871,7 +871,7 @@ export function AbandonedCartsPage() {
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
                   Customer Information
                 </h3>
-                <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
+                <div className="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
                   <div>
                     <div className="text-text-muted">Name</div>
                     <div className="mt-0.5 font-semibold text-text-primary">
@@ -900,7 +900,7 @@ export function AbandonedCartsPage() {
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
                   Abandoned Cart Information
                 </h3>
-                <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
+                <div className="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
                   <div>
                     <div className="text-text-muted">Cart Created</div>
                     <div className="mt-0.5 tabular-nums text-text-primary">

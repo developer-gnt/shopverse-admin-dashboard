@@ -1233,7 +1233,7 @@ export function SuppliersPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-text-secondary">Contact Name</label>
                   <input
@@ -1252,7 +1252,7 @@ export function SuppliersPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-text-secondary">Email</label>
                   <input
@@ -1272,7 +1272,7 @@ export function SuppliersPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
                   <label className="mb-1 block text-text-secondary">Category</label>
                   <input
@@ -1303,7 +1303,7 @@ export function SuppliersPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
                   <label className="mb-1 block text-text-secondary">Lead Time (Days)</label>
                   <input
@@ -1383,7 +1383,7 @@ export function SuppliersPage() {
             </div>
 
             <div className="mt-4 space-y-3 text-xs">
-              <div className="grid grid-cols-3 gap-3 rounded-xl border border-border-subtle bg-bg-main p-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 rounded-xl border border-border-subtle bg-bg-main p-3">
                 <div>
                   <div className="text-text-muted">Lead Time</div>
                   <div className="font-semibold text-text-primary">

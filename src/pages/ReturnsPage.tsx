@@ -1051,7 +1051,7 @@ export function ReturnsPage() {
                 savePolicyMutation.mutate();
               }}
             >
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-text-secondary">Return Window (Days)</label>
                   <input
@@ -1176,7 +1176,7 @@ export function ReturnsPage() {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-text-secondary">Request Type</label>
                   <select
@@ -1284,7 +1284,7 @@ export function ReturnsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 rounded-xl border border-border-subtle bg-bg-main p-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 rounded-xl border border-border-subtle bg-bg-main p-3">
                 <div>
                   <div className="text-text-muted">Customer</div>
                   <div className="font-semibold text-text-primary">{inspectItem.customerName}</div>
@@ -1362,7 +1362,7 @@ export function ReturnsPage() {
                 updateMutation.mutate();
               }}
             >
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-text-secondary">Status</label>
                   <select

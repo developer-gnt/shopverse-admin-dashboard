@@ -492,7 +492,7 @@ export function AdminLayout() {
             onClick={() => setMobileDrawerOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 h-full w-[270px] border-r border-border-subtle bg-bg-sidebar">
+          <aside className="relative z-10 h-full w-[270px] max-w-[85vw] border-r border-border-subtle bg-bg-sidebar">
             {SidebarContent}
           </aside>
         </div>
@@ -524,7 +524,7 @@ export function AdminLayout() {
                     setSearchFocused(true);
                   }}
                   placeholder="Search orders, products, customers..."
-                  className="w-full bg-transparent text-sm text-text-primary placeholder:text-text-muted outline-none"
+                  className="min-w-0 w-full bg-transparent text-xs sm:text-sm text-text-primary placeholder:text-text-muted outline-none"
                 />
                 <Search className="ml-2 h-4 w-4 shrink-0 text-text-muted" />
               </div>
@@ -687,7 +687,7 @@ export function AdminLayout() {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 z-40 mt-2 w-80 rounded-xl border border-border-subtle bg-bg-card p-3 shadow-xl">
+                <div className="absolute right-0 z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-border-subtle bg-bg-card p-3 shadow-xl">
                   <div className="flex items-center justify-between border-b border-border-subtle pb-2">
                     <span className="text-xs font-semibold text-text-primary">
                       Operational Alerts
