@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Eye, EyeOff, Lock, LogOut, ShieldAlert, ShoppingBag } from 'lucide-react';
+import { Eye, EyeOff, Lock, LogOut, ShieldAlert } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 import { useState, type ReactNode } from 'react';
 import { apiFetch } from '../lib/api';
 import type { PublicUser } from '../shared/types';
@@ -132,15 +133,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-bg-main p-4 sm:p-6">
       <div className="w-full max-w-md rounded-2xl border border-border-subtle bg-bg-card p-6 sm:p-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-primary">
-            <ShoppingBag className="h-5 w-5" />
-          </div>
-          <div className="text-xl font-bold tracking-tight">
-            <span className="text-text-primary">Shop</span>
-            <span className="text-primary">Verse</span>
-          </div>
-        </div>
+        <BrandLogo size="lg" />
 
         <h1 className="mt-6 text-2xl font-semibold text-text-primary">
           {isFirstRunSetup ? 'Claim Store Admin Account' : 'Admin Sign In'}

@@ -28,6 +28,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { apiFetch } from '../lib/api';
+import { BrandLogo } from './BrandLogo';
 import { getInitials } from '../shared/format';
 import type {
   AdminNotification,
@@ -164,16 +165,8 @@ export function AdminLayout() {
     <div className="flex h-full flex-col bg-bg-sidebar">
       {/* Brand Row */}
       <div className="flex h-[72px] items-center justify-between border-b border-border-subtle px-4">
-        <Link to="/admin" className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-bg-card-secondary text-primary">
-            <ShoppingBag className="h-4.5 w-4.5" />
-          </div>
-          {!sidebarCollapsed && (
-            <span className="truncate text-lg font-bold tracking-tight whitespace-nowrap">
-              <span className="text-text-primary">Shop</span>
-              <span className="text-primary">Verse</span>
-            </span>
-          )}
+        <Link to="/admin" className="flex min-w-0 items-center" aria-label="DROP-O-SHOP Home">
+          <BrandLogo iconOnly={sidebarCollapsed} size="md" />
         </Link>
 
         <button

@@ -681,11 +681,14 @@ export function ProductsPage() {
               className="h-10 rounded-xl border border-border-subtle bg-bg-card px-3 text-xs text-text-primary outline-none focus:border-primary"
             >
               <option value="all">Category: All</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  Category: {c.name}
-                </option>
-              ))}
+              {categories.map((c) => {
+                const parentName = (c as CategoryRecord & { parentName?: string | null }).parentName;
+                return (
+                  <option key={c.id} value={c.id}>
+                    Category: {parentName ? `${parentName} › ${c.name}` : c.name}
+                  </option>
+                );
+              })}
             </select>
 
             <select
@@ -1155,11 +1158,14 @@ export function ProductsPage() {
                       {...register('categoryId')}
                       className="w-full rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs text-white outline-none transition-colors hover:border-white/25 focus:border-primary focus:bg-white/[0.13] focus:ring-2 focus:ring-primary/25"
                     >
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.id} className="bg-bg-card text-text-primary">
-                          {c.name}
-                        </option>
-                      ))}
+                      {categories.map((c) => {
+                        const parentName = (c as CategoryRecord & { parentName?: string | null }).parentName;
+                        return (
+                          <option key={c.id} value={c.id} className="bg-bg-card text-text-primary">
+                            {parentName ? `${parentName} › ${c.name}` : c.name}
+                          </option>
+                        );
+                      })}
                     </select>
                   </div>
                   <div>
