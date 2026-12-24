@@ -22,7 +22,24 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   const authQuery = useQuery({
     queryKey: ['auth-status'],
-    queryFn: () => apiFetch<AuthStatusResponse>('/api/auth/status'),
+    queryFn: async () => {
+      if (typeof window !== 'undefined' && window.location.hash.includes('token=')) {
+        const hashParams = new URLSearchParams(window.location.hash.slice(1));
+        const ssoToken = hashParams.get('token');
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        if (ssoToken) {
+          try {
+            await apiFetch('/api/auth/sso-exchange', {
+              method: 'POST',
+              body: JSON.stringify({ token: ssoToken }),
+            });
+          } catch {
+            // If SSO token is invalid/expired, fall back to normal /api/auth/status check
+          }
+        }
+      }
+      return apiFetch<AuthStatusResponse>('/api/auth/status');
+    },
     retry: false,
   });
 
@@ -58,8 +75,15 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const logoutMutation = useMutation({
     mutationFn: () => apiFetch('/api/auth/logout', { method: 'POST' }),
     onSuccess: () => {
-      queryClient.clear();
-      queryClient.invalidateQueries({ queryKey: ['auth-status'] });
+      queryClient.setQueryData<AuthStatusResponse>(['auth-status'], (prev) =>
+        prev
+          ? { ...prev, user: null }
+          : { needsSetup: false, envPasscodeActive: false, user: null },
+      );
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== 'auth-status',
+      });
+      void queryClient.invalidateQueries({ queryKey: ['auth-status'] });
     },
   });
 

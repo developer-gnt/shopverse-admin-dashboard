@@ -270,12 +270,14 @@ export function SettingsPage() {
             Manage your account, security and preferences
           </p>
         </div>
-        <Link
-          to="/dev/ui-stress"
-          className="inline-flex h-9 items-center self-start rounded-xl border border-border-subtle bg-bg-card px-3.5 text-xs font-medium text-text-secondary hover:border-primary/40 hover:text-text-primary"
-        >
-          Open UI Resilience Lab
-        </Link>
+        {import.meta.env.DEV && (
+          <Link
+            to="/dev/ui-stress"
+            className="inline-flex h-9 items-center self-start rounded-xl border border-border-subtle bg-bg-card px-3.5 text-xs font-medium text-text-secondary hover:border-primary/40 hover:text-text-primary"
+          >
+            Open UI Resilience Lab
+          </Link>
+        )}
       </div>
 
       {/* 5 Top Pill Tabs */}

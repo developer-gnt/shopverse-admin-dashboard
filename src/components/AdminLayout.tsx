@@ -122,9 +122,19 @@ export function AdminLayout() {
   const logoutMutation = useMutation({
     mutationFn: () => apiFetch('/api/auth/logout', { method: 'POST' }),
     onSuccess: () => {
-      queryClient.clear();
+      queryClient.setQueryData(['auth-status'], (prev: Record<string, unknown> | undefined) =>
+        prev
+          ? { ...prev, user: null }
+          : { needsSetup: false, envPasscodeActive: false, user: null },
+      );
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== 'auth-status',
+      });
       addToast('info', 'Signed out of ShopVerse Admin.');
-      queryClient.invalidateQueries({ queryKey: ['auth-status'] });
+      void queryClient.invalidateQueries({ queryKey: ['auth-status'] });
+    },
+    onError: (err: Error) => {
+      addToast('error', err.message || 'Failed to sign out.');
     },
   });
 
