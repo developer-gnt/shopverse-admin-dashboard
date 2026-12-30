@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Eye, EyeOff, Lock, LogOut, ShieldAlert } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { apiFetch } from '../lib/api';
 import type { PublicUser } from '../shared/types';
 
@@ -13,12 +13,21 @@ interface AuthStatusResponse {
 
 export function AuthGate({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const [name, setName] = useState('Store Admin');
-  const [email, setEmail] = useState('admin@shopverse.store');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const resetFormFields = () => {
+    setName('');
+    setEmail('');
+    setPassword('');
+    setConfirmPassword('');
+    setShowPassword(false);
+    setFormError(null);
+  };
 
   const authQuery = useQuery({
     queryKey: ['auth-status'],
@@ -50,9 +59,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         body: JSON.stringify(payload),
       }),
     onSuccess: () => {
-      setFormError(null);
-      setPassword('');
-      setConfirmPassword('');
+      resetFormFields();
       queryClient.invalidateQueries({ queryKey: ['auth-status'] });
     },
     onError: (err: Error) => setFormError(err.message),
@@ -65,8 +72,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         body: JSON.stringify(payload),
       }),
     onSuccess: () => {
-      setFormError(null);
-      setPassword('');
+      resetFormFields();
       queryClient.invalidateQueries({ queryKey: ['auth-status'] });
     },
     onError: (err: Error) => setFormError(err.message),
@@ -75,6 +81,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const logoutMutation = useMutation({
     mutationFn: () => apiFetch('/api/auth/logout', { method: 'POST' }),
     onSuccess: () => {
+      resetFormFields();
       queryClient.setQueryData<AuthStatusResponse>(['auth-status'], (prev) =>
         prev
           ? { ...prev, user: null }
@@ -86,6 +93,12 @@ export function AuthGate({ children }: { children: ReactNode }) {
       void queryClient.invalidateQueries({ queryKey: ['auth-status'] });
     },
   });
+
+  useEffect(() => {
+    if (authQuery.data && !authQuery.data.user) {
+      resetFormFields();
+    }
+  }, [authQuery.data?.user]);
 
   if (authQuery.isLoading) {
     return (
@@ -177,6 +190,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         {isFirstRunSetup ? (
           <form
             className="mt-6 space-y-4"
+            autoComplete="off"
             onSubmit={(e) => {
               e.preventDefault();
               setFormError(null);
@@ -197,6 +211,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
               </label>
               <input
                 type="text"
+                name="admin-setup-name"
+                autoComplete="off"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -210,6 +226,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
               </label>
               <input
                 type="email"
+                name="admin-setup-email"
+                autoComplete="off"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -224,6 +242,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
+                  name="admin-setup-password"
+                  autoComplete="new-password"
                   required
                   minLength={8}
                   value={password}
@@ -248,6 +268,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
+                  name="admin-setup-confirm-password"
+                  autoComplete="new-password"
                   required
                   minLength={8}
                   value={confirmPassword}
@@ -277,6 +299,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         ) : (
           <form
             className="mt-6 space-y-4"
+            autoComplete="off"
             onSubmit={(e) => {
               e.preventDefault();
               setFormError(null);
@@ -289,6 +312,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
               </label>
               <input
                 type="email"
+                name="admin-login-email"
+                autoComplete="off"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -303,6 +328,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
+                  name="admin-login-password"
+                  autoComplete="new-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

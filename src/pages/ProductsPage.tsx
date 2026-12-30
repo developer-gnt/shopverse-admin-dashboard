@@ -99,6 +99,8 @@ export function ProductsPage() {
 
   const [modalOpen, setModalOpen] = useState(searchParams.get('new') === '1');
   const [editingProduct, setEditingProduct] = useState<ProductWithVariants | null>(null);
+  const [inlineEditId, setInlineEditId] = useState<string | null>(null);
+  const [inlineTitle, setInlineTitle] = useState('');
   const [uploadingImage, setUploadingImage] = useState(false);
 
   const categoriesQuery = useQuery({
@@ -279,6 +281,39 @@ export function ProductsPage() {
     },
     onError: (err: Error) => addToast('error', err.message),
   });
+
+  const inlineTitleMutation = useMutation({
+    mutationFn: ({ id, title }: { id: string; title: string }) =>
+      apiFetch(`/api/admin/products/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ title }),
+      }),
+    onSuccess: () => {
+      addToast('success', 'Product title updated.');
+      setInlineEditId(null);
+      setInlineTitle('');
+      queryClient.invalidateQueries({ queryKey: ['products-page'] });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['inventory'] });
+    },
+    onError: (err: Error) => addToast('error', err.message),
+  });
+
+  const commitInlineTitle = (product: ProductWithVariants) => {
+    const trimmed = inlineTitle.trim();
+    if (trimmed.length < 2) {
+      addToast('error', 'Product title must be at least 2 characters.');
+      setInlineEditId(null);
+      setInlineTitle('');
+      return;
+    }
+    if (trimmed === product.title) {
+      setInlineEditId(null);
+      setInlineTitle('');
+      return;
+    }
+    inlineTitleMutation.mutate({ id: product.id, title: trimmed });
+  };
 
   const toggleStatusMutation = useMutation({
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
@@ -856,21 +891,61 @@ export function ProductsPage() {
 
                       <td className="px-3 py-3.5 align-middle">
                         <div className="flex items-center gap-3">
-                          <ProductImage
-                            src={product.images[0]}
-                            alt={product.title}
-                            className="h-11 w-11 shrink-0 rounded-xl"
-                          />
-                          <div className="min-w-0 max-w-[240px]">
-                            <div
-                              title={product.title}
-                              className="line-clamp-2 text-xs font-semibold text-text-primary"
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(product)}
+                            title="Edit product details"
+                            className="shrink-0 cursor-pointer rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50"
+                          >
+                            <ProductImage
+                              src={product.images[0]}
+                              alt={product.title}
+                              className="h-11 w-11 shrink-0 rounded-xl"
+                            />
+                          </button>
+                          <div className="min-w-0 max-w-[240px] flex-1">
+                            {inlineEditId === product.id ? (
+                              <input
+                                type="text"
+                                autoFocus
+                                value={inlineTitle}
+                                disabled={inlineTitleMutation.isPending}
+                                onChange={(e) => setInlineTitle(e.target.value)}
+                                onBlur={() => commitInlineTitle(product)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    commitInlineTitle(product);
+                                  } else if (e.key === 'Escape') {
+                                    e.preventDefault();
+                                    setInlineEditId(null);
+                                    setInlineTitle('');
+                                  }
+                                }}
+                                aria-label={`Edit title for ${product.title}`}
+                                className="w-full rounded-lg border border-primary bg-bg-main px-2 py-1 text-xs font-semibold text-text-primary outline-none"
+                              />
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setInlineEditId(product.id);
+                                  setInlineTitle(product.title);
+                                }}
+                                title="Click to edit product name"
+                                className="line-clamp-2 w-full cursor-text text-left text-xs font-semibold text-text-primary transition-colors hover:text-primary"
+                              >
+                                {product.title}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(product)}
+                              title="Edit full product details"
+                              className="mt-0.5 block w-full truncate text-left text-[11px] text-text-muted hover:text-text-secondary"
                             >
-                              {product.title}
-                            </div>
-                            <div className="mt-0.5 truncate text-[11px] text-text-muted">
                               {product.description}
-                            </div>
+                            </button>
                           </div>
                         </div>
                       </td>
